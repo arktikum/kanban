@@ -3,6 +3,8 @@
  * The task model is intentionally shared with the Gantt project model.
  */
 
+import type { CategoryId } from './category.ts'
+
 /**
  * Unique identifier for tasks
  */
@@ -14,6 +16,7 @@ export type TaskId = string | number
 export interface ITaskBase {
   readonly id: TaskId
   name: string
+  categoryId?: CategoryId
 }
 
 /**
@@ -73,6 +76,7 @@ export interface ITaskInput {
   progress?: number
   finished?: boolean
   parentId?: TaskId | null
+  categoryId?: CategoryId
 }
 
 export type ITaskUpdate = {
@@ -82,4 +86,5 @@ export type ITaskUpdate = {
   duration?: number
   progress?: number
   finished?: boolean
+  categoryId?: CategoryId | null
 }

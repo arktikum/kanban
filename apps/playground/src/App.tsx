@@ -3,7 +3,7 @@ import { Kanban } from '@arktikum/kanban-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import styles from './App.module.css'
-import { generateMockTasks, MOCK_COLUMNS } from './data/mockData.ts'
+import { generateMockTasks, MOCK_CATEGORIES } from './data/mockData.ts'
 
 import '@arktikum/kanban-react/styles.css'
 
@@ -17,7 +17,7 @@ export function App() {
 
   const { kanban, taskStore } = useMemo(() => {
     const taskStore = new TaskStore()
-    const kanban = createKanban({ taskStore, columns: MOCK_COLUMNS })
+    const kanban = createKanban({ taskStore, columns: MOCK_CATEGORIES })
 
     for (const { input, columnId } of generateMockTasks(sampleSize)) {
       kanban.addTask(input, columnId)

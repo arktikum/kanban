@@ -1,4 +1,4 @@
-import type { IKanbanColumn } from '@arktikum/kanban-core'
+import type { ITaskCategory } from '@arktikum/kanban-core'
 
 import { useEffect, useReducer } from 'react'
 
@@ -7,7 +7,7 @@ import { useKanban } from './useKanban.ts'
 /**
  * Subscribe to column changes and return the current column list.
  */
-export function useColumns(): readonly IKanbanColumn[] {
+export function useColumns(): readonly ITaskCategory[] {
   const controller = useKanban()
   const [, forceUpdate] = useReducer((x: number) => x + 1, 0)
 

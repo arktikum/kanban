@@ -1,4 +1,4 @@
-import type { ColumnId, Task } from '@arktikum/kanban-core'
+import type { CategoryId, Task } from '@arktikum/kanban-core'
 
 import { useEffect, useReducer } from 'react'
 
@@ -7,7 +7,7 @@ import { useKanban } from './useKanban.ts'
 /**
  * Subscribe to the task list of a single column.
  */
-export function useColumnTasks(columnId: ColumnId): readonly Task[] {
+export function useColumnTasks(columnId: CategoryId): readonly Task[] {
   const controller = useKanban()
   const [, forceUpdate] = useReducer((x: number) => x + 1, 0)
 

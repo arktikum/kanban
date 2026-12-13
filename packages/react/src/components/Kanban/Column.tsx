@@ -1,4 +1,4 @@
-import type { IKanbanColumn, Task, TaskId } from '@arktikum/kanban-core'
+import type { ITaskCategory, Task, TaskId } from '@arktikum/kanban-core'
 import type { CSSProperties, ReactNode } from 'react'
 
 import { useCallback, useRef, useState } from 'react'
@@ -12,7 +12,7 @@ import { Card } from './Card.tsx'
 import styles from './Column.module.css'
 
 export interface ColumnProps {
-  column: IKanbanColumn
+  column: ITaskCategory
   className?: string
   tasks?: readonly Task[]
   onTaskClick?: (taskId: TaskId) => void
@@ -160,6 +160,9 @@ export function Column({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
+      style={{
+        borderColor: column.color
+      }}
     >
       <div className={styles.header}>
         <span className={styles.title}>{column.title}</span>

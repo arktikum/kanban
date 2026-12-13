@@ -9,8 +9,8 @@ describe('KanbanController', () => {
   beforeEach(() => {
     kanban = new KanbanController({
       columns: [
-        { id: 'todo', title: 'To Do' },
-        { id: 'done', title: 'Done' },
+        { id: 'todo', title: 'To Do', color: '#8b5cf6' },
+        { id: 'done', title: 'Done', color: '#10b981' },
       ],
     })
   })

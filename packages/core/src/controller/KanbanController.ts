@@ -6,8 +6,8 @@
  */
 
 import type {
-  ColumnId,
-  IKanbanColumn,
+  CategoryId,
+  ITaskCategory,
   IKanbanEventMap,
   IKanbanOptions,
   ITaskInput,
@@ -25,9 +25,9 @@ export class KanbanController {
   private readonly taskStore: TaskStore
   private readonly events: EventEmitter<IKanbanEventMap>
 
-  private _columns: IKanbanColumn[] = []
-  private readonly columnTasks = new Map<ColumnId, TaskId[]>()
-  private readonly taskColumn = new Map<TaskId, ColumnId>()
+  private _columns: ITaskCategory[] = []
+  private readonly columnTasks = new Map<CategoryId, TaskId[]>()
+  private readonly taskColumn = new Map<TaskId, CategoryId>()
 
   private _selectedTaskIds = new Set<TaskId>()
   private _editingTaskId: TaskId | null = null
@@ -59,15 +59,15 @@ export class KanbanController {
     return this._editingTaskId
   }
 
-  getColumns(): readonly IKanbanColumn[] {
+  getColumns(): readonly ITaskCategory[] {
     return this._columns
   }
 
-  getColumn(columnId: ColumnId): IKanbanColumn | undefined {
+  getColumn(columnId: CategoryId): ITaskCategory | undefined {
     return this._columns.find((column) => column.id === columnId)
   }
 
-  getColumnTasks(columnId: ColumnId): readonly Task[] {
+  getColumnTasks(columnId: CategoryId): readonly Task[] {
     const ids = this.columnTasks.get(columnId) ?? []
     const tasks: Task[] = []
     for (const id of ids) {
@@ -79,7 +79,7 @@ export class KanbanController {
     return tasks
   }
 
-  getColumnId(taskId: TaskId): ColumnId | undefined {
+  getColumnId(taskId: TaskId): CategoryId | undefined {
     return this.taskColumn.get(taskId)
   }
 
@@ -91,7 +91,7 @@ export class KanbanController {
     return this.taskStore
   }
 
-  addColumn(column: IKanbanColumn): void {
+  addColumn(column: ITaskCategory): void {
     if (this.columnTasks.has(column.id)) {
       return
     }
@@ -101,7 +101,7 @@ export class KanbanController {
     this.events.emit('columns:changed', {})
   }
 
-  removeColumn(columnId: ColumnId): void {
+  removeColumn(columnId: CategoryId): void {
     if (!this.columnTasks.has(columnId)) {
       return
     }
@@ -126,7 +126,7 @@ export class KanbanController {
     this.events.emit('columns:changed', {})
   }
 
-  addTask(input: ITaskInput, columnId?: ColumnId): Task {
+  addTask(input: ITaskInput, columnId?: CategoryId): Task {
     const task = this.taskStore.add(input)
     this.assignToColumn(task.id, this.resolveColumnId(columnId), null)
 
@@ -135,7 +135,7 @@ export class KanbanController {
     return task
   }
 
-  addTasks(inputs: readonly ITaskInput[], columnId?: ColumnId): readonly Task[] {
+  addTasks(inputs: readonly ITaskInput[], columnId?: CategoryId): readonly Task[] {
     const tasks = this.taskStore.addMany(inputs)
     const targetColumnId = this.resolveColumnId(columnId)
     for (const task of tasks) {
@@ -189,7 +189,7 @@ export class KanbanController {
     return removed
   }
 
-  moveTask(taskId: TaskId, columnId: ColumnId, beforeId: TaskId | null = null): boolean {
+  moveTask(taskId: TaskId, columnId: CategoryId, beforeId: TaskId | null = null): boolean {
     if (!this.taskStore.has(taskId) || !this.columnTasks.has(columnId)) {
       return false
     }
@@ -275,14 +275,14 @@ export class KanbanController {
     this.events.off(event, handler)
   }
 
-  private resolveColumnId(columnId?: ColumnId): ColumnId | null {
+  private resolveColumnId(columnId?: CategoryId): CategoryId | null {
     if (columnId !== undefined && this.columnTasks.has(columnId)) {
       return columnId
     }
     return this._columns[0]?.id ?? null
   }
 
-  private assignToColumn(taskId: TaskId, columnId: ColumnId | null, beforeId: TaskId | null): void {
+  private assignToColumn(taskId: TaskId, columnId: CategoryId | null, beforeId: TaskId | null): void {
     const previousColumnId = this.taskColumn.get(taskId)
     if (previousColumnId !== undefined) {
       const previousTaskIds = this.columnTasks.get(previousColumnId)

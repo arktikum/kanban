@@ -14,7 +14,7 @@ export type {
 export type { ITimeRange } from './time.ts'
 export { duration } from './time.ts'
 
-export type { ColumnId, IKanbanColumn } from './column.ts'
+export type { CategoryId, ITaskCategory } from './category.ts'
 
 export type { IKanbanOptions } from './options.ts'
 export { DEFAULT_KANBAN_COLUMNS } from './options.ts'

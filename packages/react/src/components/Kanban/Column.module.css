@@ -3,7 +3,7 @@
   flex-direction: column;
   flex: 0 0 var(--kanban-column-width);
   background: var(--kanban-column-bg);
-  border: 1px solid var(--kanban-border);
+  border-top: 4px solid var(--kanban-border);
   border-radius: var(--kanban-radius);
 }
 

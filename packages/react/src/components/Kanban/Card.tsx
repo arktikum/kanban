@@ -1,4 +1,4 @@
-import type { ColumnId, Task, TaskId } from '@arktikum/kanban-core'
+import type { CategoryId, Task, TaskId } from '@arktikum/kanban-core'
 
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 
@@ -8,7 +8,7 @@ import styles from './Card.module.css'
 
 export interface CardProps {
   task: Task
-  columnId: ColumnId
+  columnId: CategoryId
   isSelected: boolean
   isEditing: boolean
   onClick: (taskId: TaskId, e: React.MouseEvent) => void

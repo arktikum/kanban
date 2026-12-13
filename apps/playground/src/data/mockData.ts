@@ -1,13 +1,13 @@
-import type { ColumnId, IKanbanColumn, ITaskInput } from '@arktikum/kanban-core'
+import type { CategoryId, ITaskCategory, ITaskInput } from '@arktikum/kanban-core'
 
-export const MOCK_COLUMNS: IKanbanColumn[] = [
-  { id: 'todo', title: 'To Do' },
-  { id: 'in-progress', title: 'In Progress' },
-  { id: 'done', title: 'Done' },
+export const MOCK_CATEGORIES: ITaskCategory[] = [
+  { id: 'todo', title: 'To Do', color: '#8b5cf6' },
+  { id: 'in-progress', title: 'In Progress', color: '#f59e0b' },
+  { id: 'done', title: 'Done', color: '#10b981' },
 ]
 
-const SCROLLABLE_COLUMN_ID: ColumnId = 'todo'
-const OTHER_COLUMN_IDS: ColumnId[] = ['in-progress', 'done']
+const SCROLLABLE_COLUMN_ID: CategoryId = 'todo'
+const OTHER_COLUMN_IDS: CategoryId[] = ['in-progress', 'done']
 const SCROLLABLE_COLUMN_TASK_COUNT = 25
 const LONG_TASK_EVERY = 4
 const HOUR = 60 * 60 * 1000
@@ -48,14 +48,14 @@ function getTaskName(index: number): string {
 
 export interface MockTask {
   input: ITaskInput
-  columnId: ColumnId
+  columnId: CategoryId
 }
 
 export function generateMockTasks(size: number): MockTask[] {
   const now = Date.now()
   const tasks: MockTask[] = []
 
-  const pushTask = (index: number, columnId: ColumnId) => {
+  const pushTask = (index: number, columnId: CategoryId) => {
     const startDate = new Date(now + index * HOUR)
     tasks.push({
       input: {

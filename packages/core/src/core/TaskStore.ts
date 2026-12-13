@@ -366,6 +366,7 @@ export class TaskStore {
           name: input.name,
           date: toDate(input.startDate, now),
           parentId: input.parentId ?? null,
+          categoryId: input.categoryId,
         }
 
       case 'summary':
@@ -374,6 +375,7 @@ export class TaskStore {
           type: 'summary',
           name: input.name,
           parentId: input.parentId ?? null,
+          categoryId: input.categoryId,
         }
 
       case 'task': {
@@ -390,13 +392,14 @@ export class TaskStore {
           progress: clampProgress(input.progress ?? 0),
           finished: input.finished ?? false,
           parentId: input.parentId ?? null,
+          categoryId: input.categoryId,
         }
       }
     }
   }
 
   private applyUpdates(task: Task, updates: ITaskUpdate): Task {
-    const { name, startDate, endDate, duration, progress, finished } = updates
+    const { name, startDate, endDate, duration, progress, finished, categoryId } = updates
 
     switch (task.type) {
       case 'milestone': {
@@ -404,6 +407,7 @@ export class TaskStore {
           ...task,
           name: name ?? task.name,
           date: startDate !== undefined ? toDate(startDate, task.date) : task.date,
+          categoryId: categoryId !== undefined ? categoryId ?? undefined : task.categoryId,
         }
       }
 
@@ -411,6 +415,7 @@ export class TaskStore {
         return {
           ...task,
           name: name ?? task.name,
+          categoryId: categoryId !== undefined ? categoryId ?? undefined : task.categoryId,
         }
       }
 
@@ -435,6 +440,7 @@ export class TaskStore {
           endDate: newEndDate,
           progress: progress !== undefined ? clampProgress(progress) : task.progress,
           finished: finished !== undefined ? finished : task.finished,
+          categoryId: categoryId !== undefined ? categoryId ?? undefined : task.categoryId,
         }
       }
     }

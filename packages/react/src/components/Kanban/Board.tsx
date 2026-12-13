@@ -1,4 +1,4 @@
-import type { IKanbanColumn, TaskId } from '@arktikum/kanban-core'
+import type { ITaskCategory, TaskId } from '@arktikum/kanban-core'
 import type { ReactNode } from 'react'
 
 import { Fragment, useEffect, useReducer } from 'react'
@@ -13,7 +13,7 @@ import { Column } from './Column.tsx'
 
 export interface BoardProps {
   className?: string
-  columns?: readonly IKanbanColumn[]
+  columns?: readonly ITaskCategory[]
   onTaskClick?: (taskId: TaskId) => void
   onTaskDoubleClick?: (taskId: TaskId) => void
   renderColumn?: (props: ColumnProps) => ReactNode

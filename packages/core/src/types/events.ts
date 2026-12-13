@@ -1,4 +1,4 @@
-import type { ColumnId } from './column.ts'
+import type { CategoryId } from './category.ts'
 import type { Task, TaskId } from './task.ts'
 
 /**
@@ -16,7 +16,7 @@ export interface IKanbanEventMap {
   }
   'tasks:moved': {
     readonly taskId: TaskId
-    readonly columnId: ColumnId | null
+    readonly columnId: CategoryId | null
     readonly beforeId: TaskId | null
   }
   'columns:changed': {}
