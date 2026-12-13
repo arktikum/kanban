@@ -1,0 +1,38 @@
+.card {
+  padding: 10px 12px;
+  background: var(--kanban-card-bg);
+  border: 1px solid var(--kanban-card-border);
+  border-radius: var(--kanban-radius);
+  box-shadow: var(--kanban-shadow);
+  cursor: grab;
+  user-select: none;
+  transition:
+    border-color 0.08s ease,
+    box-shadow 0.08s ease;
+}
+
+.card:hover {
+  border-color: var(--kanban-selection-border);
+}
+
+.card.selected {
+  border-color: var(--kanban-selection-border);
+  box-shadow: var(--kanban-glow);
+}
+
+.name {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.editInput {
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--kanban-selection-border);
+  background: transparent;
+  font: inherit;
+  color: var(--kanban-text);
+  outline: none;
+}

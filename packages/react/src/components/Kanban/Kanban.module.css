@@ -1,0 +1,11 @@
+.kanban {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  font-family: var(--kanban-font-family);
+  font-size: var(--kanban-font-size);
+  color: var(--kanban-text);
+  background: var(--kanban-bg);
+  overflow: hidden;
+}

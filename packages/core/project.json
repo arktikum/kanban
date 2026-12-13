@@ -1,0 +1,4 @@
+{
+  "name": "@arktikum/kanban-core",
+  "root": "packages/core"
+}

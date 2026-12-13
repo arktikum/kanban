@@ -1,0 +1,11 @@
+.board {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--kanban-column-width);
+  grid-auto-rows: auto;
+  gap: var(--kanban-board-gap);
+  padding: var(--kanban-board-padding);
+  overflow: auto;
+}

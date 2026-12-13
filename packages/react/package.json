@@ -1,0 +1,71 @@
+{
+  "name": "@arktikum/kanban-react",
+  "version": "0.0.1",
+  "description": "React UI components for Kanban boards — a composable, themeable task board library.",
+  "keywords": [
+    "kanban",
+    "kanban-board",
+    "react",
+    "react-component",
+    "react-components",
+    "ui",
+    "ui-components",
+    "task-management",
+    "tasks",
+    "typescript",
+    "themeable",
+    "composable"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "url": "https://github.com/arktikum/kanban"
+  },
+  "scripts": {
+    "dev:pckg": "NODE_ENV=development vite build",
+    "build": "nx build:pckg @arktikum/kanban-react",
+    "build:pckg": "NODE_ENV=production vite build",
+    "test": "nx test:pckg @arktikum/kanban-react",
+    "test:pckg": "vitest run",
+    "lint": "eslint . --fix",
+    "lint:check": "eslint ."
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "module": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@arktikum/kanban-core": ">=0.0.1",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@arktikum/kanban-core": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "5.8.3",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-checker": "catalog:",
+    "vite-plugin-dts": "catalog:",
+    "vitest": "catalog:"
+  }
+}

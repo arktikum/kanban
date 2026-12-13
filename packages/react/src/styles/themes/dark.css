@@ -1,0 +1,16 @@
+/* Dark theme. Activate by setting `data-theme="dark"` on any ancestor of the Kanban. */
+[data-theme='dark'] .evk-kanban {
+  --kanban-bg: #0e0e11;
+  --kanban-border: #26262b;
+  --kanban-text: #f4f4f5;
+  --kanban-text-secondary: #9d9da8;
+  --kanban-column-bg: #17171b;
+  --kanban-column-drag-over-bg: #1c1c24;
+  --kanban-count-bg: #26262b;
+  --kanban-card-bg: #1c1c21;
+  --kanban-card-border: #26262b;
+  --kanban-selection-bg: rgba(99, 102, 241, 0.18);
+  --kanban-selection-border: #a78bfa;
+  --kanban-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --kanban-glow: 0 0 0 3px rgba(129, 140, 248, 0.3);
+}

@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict'
+import { beforeEach, describe, test } from 'vitest'
+
+import { KanbanController } from '@/controller/index.ts'
+
+describe('KanbanController', () => {
+  let kanban: KanbanController
+
+  beforeEach(() => {
+    kanban = new KanbanController({
+      columns: [
+        { id: 'todo', title: 'To Do' },
+        { id: 'done', title: 'Done' },
+      ],
+    })
+  })
+
+  test('should add tasks to the default column', () => {
+    kanban.addTask({ id: 't1', name: 'Task 1' })
+
+    assert.equal(kanban.taskCount, 1)
+    assert.deepEqual(
+      kanban.getColumnTasks('todo').map((task) => task.id),
+      ['t1']
+    )
+  })
+
+  test('should add tasks to an explicit column', () => {
+    kanban.addTask({ id: 't1', name: 'Task 1' }, 'done')
+
+    assert.equal(kanban.getColumnId('t1'), 'done')
+    assert.deepEqual(
+      kanban.getColumnTasks('done').map((task) => task.id),
+      ['t1']
+    )
+  })
+
+  test('should move a task between columns', () => {
+    kanban.addTask({ id: 't1', name: 'Task 1' })
+
+    assert.equal(kanban.moveTask('t1', 'done'), true)
+    assert.equal(kanban.getColumnId('t1'), 'done')
+    assert.deepEqual(kanban.getColumnTasks('todo'), [])
+    assert.deepEqual(
+      kanban.getColumnTasks('done').map((task) => task.id),
+      ['t1']
+    )
+  })
+
+  test('should insert a moved task before the given task', () => {
+    kanban.addTask({ id: 't1', name: 'Task 1' })
+    kanban.addTask({ id: 't2', name: 'Task 2' }, 'done')
+    kanban.addTask({ id: 't3', name: 'Task 3' }, 'done')
+
+    assert.equal(kanban.moveTask('t1', 'done', 't3'), true)
+    assert.deepEqual(
+      kanban.getColumnTasks('done').map((task) => task.id),
+      ['t2', 't1', 't3']
+    )
+  })
+
+  test('should reorder tasks inside a column', () => {
+    kanban.addTask({ id: 't1', name: 'Task 1' })
+    kanban.addTask({ id: 't2', name: 'Task 2' })
+    kanban.addTask({ id: 't3', name: 'Task 3' })
+
+    assert.equal(kanban.moveTask('t3', 'todo', 't1'), true)
+    assert.deepEqual(
+      kanban.getColumnTasks('todo').map((task) => task.id),
+      ['t3', 't1', 't2']
+    )
+  })
+
+  test('should keep a task in place when dropped on itself', () => {
+    kanban.addTask({ id: 't1', name: 'Task 1' })
+    kanban.addTask({ id: 't2', name: 'Task 2' })
+
+    assert.equal(kanban.moveTask('t1', 'todo', 't1'), false)
+    assert.deepEqual(
+      kanban.getColumnTasks('todo').map((task) => task.id),
+      ['t1', 't2']
+    )
+  })
+
+  test('should remove a task from its column', () => {
+    kanban.addTask({ id: 't1', name: 'Task 1' })
+
+    assert.equal(kanban.removeTask('t1'), true)
+    assert.equal(kanban.taskCount, 0)
+    assert.equal(kanban.getColumnId('t1'), undefined)
+    assert.deepEqual(kanban.getColumnTasks('todo'), [])
+  })
+
+  test('should emit selection changes', () => {
+    kanban.addTask({ id: 't1', name: 'Task 1' })
+
+    let changes = 0
+    kanban.on('selection:changed', () => {
+      changes++
+    })
+
+    kanban.selectTask('t1')
+    assert.equal(changes, 1)
+    assert.deepEqual([...kanban.selectedTaskIds], ['t1'])
+  })
+})
