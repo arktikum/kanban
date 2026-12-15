@@ -3,7 +3,6 @@
   background: var(--kanban-card-bg);
   border: 1px solid var(--kanban-card-border);
   border-radius: var(--kanban-radius);
-  box-shadow: var(--kanban-shadow);
   cursor: grab;
   user-select: none;
   transition:

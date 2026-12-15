@@ -1,8 +1,8 @@
 import type { CategoryId, ITaskCategory, ITaskInput } from '@arktikum/kanban-core'
 
 export const MOCK_CATEGORIES: ITaskCategory[] = [
-  { id: 'todo', title: 'To Do', color: '#8b5cf6' },
-  { id: 'in-progress', title: 'In Progress', color: '#f59e0b' },
+  { id: 'todo', title: 'To Do', color: '#8b8b8b' },
+  { id: 'in-progress', title: 'In Progress', color: '#8b5cf6' },
   { id: 'done', title: 'Done', color: '#10b981' },
 ]
 
