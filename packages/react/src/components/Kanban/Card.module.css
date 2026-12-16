@@ -35,3 +35,33 @@
   color: var(--kanban-text);
   outline: none;
 }
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.progress {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--kanban-count-bg);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--kanban-selection-border);
+}
+
+.dates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--kanban-text-secondary);
+  font-variant-numeric: tabular-nums;
+}

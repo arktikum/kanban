@@ -6,6 +6,25 @@ import { useKanbanDragContext } from '@/context/index.ts'
 
 import styles from './Card.module.css'
 
+const MONTH_NAMES = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const
+
+function formatDate(date: Date): string {
+  return `${MONTH_NAMES[date.getMonth()]} ${date.getDate()}`
+}
+
 export interface CardProps {
   task: Task
   columnId: CategoryId
@@ -130,6 +149,34 @@ export const Card = memo(function Card({
         />
       ) : (
         <span className={styles.name}>{task.name}</span>
+      )}
+
+      {task.type === 'task' && (
+        <div className={styles.footer}>
+          {task.progress > 0 && (
+            <div
+              className={styles.progress}
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={task.progress}
+            >
+              <div className={styles.progressFill} style={{ width: `${task.progress}%` }} />
+            </div>
+          )}
+          <div className={styles.dates}>
+            <span>{formatDate(task.startDate)}</span>
+            <span>{formatDate(task.endDate)}</span>
+          </div>
+        </div>
+      )}
+
+      {task.type === 'milestone' && (
+        <div className={styles.footer}>
+          <div className={styles.dates}>
+            <span>{formatDate(task.date)}</span>
+          </div>
+        </div>
       )}
     </div>
   )
