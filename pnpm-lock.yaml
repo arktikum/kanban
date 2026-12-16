@@ -6,6 +6,9 @@ settings:
 
 catalogs:
   default:
+    '@arktikum/site-components':
+      specifier: 0.0.2
+      version: 0.0.2
     '@types/node':
       specifier: 24.5.0
       version: 24.5.0
@@ -98,6 +101,9 @@ importers:
       '@arktikum/kanban-react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@arktikum/site-components':
+        specifier: 'catalog:'
+        version: 0.0.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react:
         specifier: 'catalog:'
         version: 18.3.1
@@ -176,6 +182,12 @@ importers:
         version: 3.2.4(@types/node@24.5.0)(yaml@2.9.1)
 
 packages:
+
+  '@arktikum/site-components@0.0.2':
+    resolution: {integrity: sha512-KXC/9wOjVjD518rleD8mqrB2+RrV0FAo9lIqhvKXiDdrI+lh/OWKhmlfJN6/3mlHu9ClDBY8l1cl+QsL7S2UtA==}
+    peerDependencies:
+      react: '>=18.0.0'
+      react-dom: '>=18.0.0'
 
   '@babel/code-frame@7.29.17':
     resolution: {integrity: sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==}
@@ -3620,6 +3632,11 @@ packages:
     engines: {node: '>=10'}
 
 snapshots:
+
+  '@arktikum/site-components@0.0.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      react: 18.3.1
+      react-dom: 18.3.1(react@18.3.1)
 
   '@babel/code-frame@7.29.17':
     dependencies:

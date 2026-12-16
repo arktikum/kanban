@@ -1,11 +1,22 @@
 import { createKanban, TaskStore } from '@arktikum/kanban-core'
 import { Kanban } from '@arktikum/kanban-react'
+import {
+  Body,
+  Button,
+  FloatingToolbar,
+  FloatingToolbarDivider,
+  FloatingToolbarField,
+  FloatingToolbarSection,
+  Header,
+  Layout,
+  Select,
+} from '@arktikum/site-components'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import styles from './App.module.css'
 import { generateMockTasks, MOCK_CATEGORIES } from './data/mockData.ts'
 
 import '@arktikum/kanban-react/styles.css'
+import '@arktikum/site-components/styles.css'
 
 export function App() {
   const [sampleSize, setSampleSize] = useState(20)
@@ -45,34 +56,35 @@ export function App() {
   }, [kanban])
 
   return (
-    <div className={styles.app}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Arktikum Kanban</h1>
-        <div className={styles.controls}>
-          <label>
-            Tasks
-            <select
-              value={sampleSize}
-              onChange={(e) => setSampleSize(Number(e.target.value))}
-            >
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-            </select>
-          </label>
-          <button onClick={addTask}>Add task</button>
-          <button onClick={toggleTheme}>{theme === 'light' ? 'Dark' : 'Light'}</button>
-        </div>
-      </header>
-
-      <div className={styles.kanbanWrapper}>
+    <Layout>
+      <Header title="Arktikum Kanban" />
+      <Body>
         <Kanban
           controller={kanban}
           taskStore={taskStore}
         >
           <Kanban.Board />
         </Kanban>
-      </div>
-    </div>
+        <FloatingToolbar>
+          <FloatingToolbarSection>
+            <FloatingToolbarField label="Tasks">
+              <Select
+                value={sampleSize}
+                onChange={(event) => setSampleSize(Number(event.target.value))}
+              >
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+              </Select>
+            </FloatingToolbarField>
+            <FloatingToolbarDivider />
+            <Button onClick={addTask}>Add task</Button>
+            <Button onClick={toggleTheme}>
+              {theme === 'light' ? 'Dark' : 'Light'}
+            </Button>
+          </FloatingToolbarSection>
+        </FloatingToolbar>
+      </Body>
+    </Layout>
   )
 }
