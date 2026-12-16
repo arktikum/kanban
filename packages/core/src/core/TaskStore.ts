@@ -1,13 +1,5 @@
-/**
- * TaskStore - Task collection management with live hierarchy tracking.
- * Copied from the shared Gantt project model for now.
- */
-
 import type { ITaskInput, ITaskUpdate, Task, TaskId, TaskType } from '@/types/index.ts'
 
-import { TaskList } from '@/core/TaskList.ts'
-import { TaskTree } from '@/core/TaskTree.ts'
-import { ITimeRange } from '@/types/time.ts'
 import { MS_PER_DAY } from '@/utils/date.ts'
 import { invariant } from '@/utils/invariant.ts'
 
@@ -27,30 +19,19 @@ function endDateFromDuration(startDate: Date, durationDays: number): Date {
   return new Date(startDate.getTime() + durationDays * MS_PER_DAY)
 }
 
+/**
+ * TaskStore - Flat task collection management.
+ */
 export class TaskStore {
-  private tasks = new TaskTree()
-  private flatList = new TaskList()
+  private tasks = new Map<TaskId, Task>()
   private idCounter = 0
 
-  private timings = new Map<TaskId, ITimeRange>()
-  private collapsedIds = new Set<TaskId>()
-
   add(input: ITaskInput): Task {
-    return this.insertAfter(input)
-  }
-
-  insertAfter(input: ITaskInput, afterId?: TaskId): Task {
     const id = input.id ?? this.generateId()
     invariant(!this.tasks.has(id), `Task with id "${id}" already exists`)
     const task = this.createTask(id, input)
-    return this.insertTaskAfter(task, afterId)
-  }
-
-  insertBefore(input: ITaskInput, beforeId?: TaskId): Task {
-    const id = input.id ?? this.generateId()
-    invariant(!this.tasks.has(id), `Task with id "${id}" already exists`)
-    const task = this.createTask(id, input)
-    return this.insertTaskBefore(task, beforeId)
+    this.tasks.set(id, task)
+    return task
   }
 
   addMany(inputs: readonly ITaskInput[]): readonly Task[] {
@@ -61,45 +42,22 @@ export class TaskStore {
     return this.tasks.get(id)
   }
 
-  getTimings(): ReadonlyMap<TaskId, ITimeRange> {
-    return this.timings
-  }
-
   update(id: TaskId, updates: ITaskUpdate): Task | undefined {
     const existing = this.tasks.get(id)
     if (!existing) return undefined
 
     const updated = this.applyUpdates(existing, updates)
-    this.tasks.set(updated)
-    this.updateDates(updated)
+    this.tasks.set(id, updated)
 
     return updated
   }
 
   remove(id: TaskId): readonly TaskId[] {
-    const task = this.tasks.get(id)
-
-    if (!task) {
+    if (!this.tasks.delete(id)) {
       return []
     }
 
-    const removed = this.tasks.remove(id)
-    const visibleCount = removed.filter((removedId) => this.flatList.has(removedId)).length
-    if (visibleCount > 0) {
-      this.flatList.removeAt(this.flatList.getIndex(id), visibleCount)
-    }
-
-    for (const removedId of removed) {
-      this.timings.delete(removedId)
-      this.collapsedIds.delete(removedId)
-    }
-
-    const parent = task.parentId !== null ? this.tasks.get(task.parentId) : null
-    if (parent) {
-      this.updateDates(parent)
-    }
-
-    return removed
+    return [id]
   }
 
   removeMany(ids: readonly TaskId[]): readonly TaskId[] {
@@ -110,39 +68,6 @@ export class TaskStore {
     return removed
   }
 
-  moveTask(taskId: TaskId, parentId: TaskId | null, beforeId: TaskId | null): boolean {
-    const task = this.tasks.get(taskId)
-    if (!task) return false
-
-    if (parentId === taskId) return false
-    if (parentId !== null && !this.tasks.has(parentId)) return false
-    if (parentId !== null && this.tasks.subtree(taskId).includes(parentId)) return false
-    if (beforeId !== null && (beforeId === taskId || this.tasks.get(beforeId)?.parentId !== parentId)) return false
-
-    const subtreeIds = this.tasks.subtree(taskId)
-    const tasks = subtreeIds.map((id) => this.tasks.get(id)!)
-    const collapsed = subtreeIds.filter((id) => this.collapsedIds.has(id))
-
-    this.remove(taskId)
-
-    for (const id of collapsed) {
-      this.collapsedIds.add(id)
-    }
-
-    const rootTask = { ...tasks[0]!, parentId }
-    if (beforeId !== null) {
-      this.insertTaskBefore(rootTask, beforeId)
-    } else {
-      this.insertTaskAfter(rootTask)
-    }
-
-    for (const task of tasks.slice(1)) {
-      this.insertTaskAfter(task)
-    }
-
-    return true
-  }
-
   has(id: TaskId): boolean {
     return this.tasks.has(id)
   }
@@ -151,207 +76,8 @@ export class TaskStore {
     return this.tasks.size
   }
 
-  get visibleSize(): number {
-    return this.flatList.size
-  }
-
   clear(): void {
     this.tasks.clear()
-    this.flatList.clear()
-    this.timings.clear()
-    this.collapsedIds.clear()
-  }
-
-  getChildren(taskId: TaskId): readonly TaskId[] {
-    return this.tasks.getChildren(taskId)
-  }
-
-  getSiblings(taskId: TaskId): readonly TaskId[] {
-    return this.tasks.getSiblings(taskId)
-  }
-
-  getLevel(taskId: TaskId): number {
-    return this.tasks.getLevel(taskId)
-  }
-
-  ancestors(taskId: TaskId): readonly TaskId[] {
-    const ancestors = []
-    let parentId = this.tasks.get(taskId)?.parentId
-
-    while (parentId != null) {
-      ancestors.push(parentId)
-      parentId = this.tasks.get(parentId)?.parentId
-    }
-
-    return ancestors
-  }
-
-  getIndex(taskId: TaskId): number {
-    return this.flatList.getIndex(taskId)
-  }
-
-  getAt(index: number): TaskId | undefined {
-    return this.flatList.getAt(index)
-  }
-
-  getTaskDates(taskId: TaskId): ITimeRange | undefined {
-    return this.timings.get(taskId)
-  }
-
-  getParentSummary(taskId: TaskId): TaskId | undefined {
-    const parentIds = this.ancestors(taskId)
-    for (const parentId of parentIds) {
-      const parent = this.tasks.get(parentId)
-      if (parent != null && parent.type === 'summary') {
-        return parentId
-      }
-    }
-    return undefined
-  }
-
-  toggleCollapse(taskId: TaskId): boolean {
-    const subtree = this.tasks.subtree(taskId).slice(1)
-    if (this.collapsedIds.has(taskId)) {
-      this.collapsedIds.delete(taskId)
-      this.flatList.addAfter(taskId, ...subtree.filter((it) => !this.isHidden(it)))
-    } else {
-      this.collapsedIds.add(taskId)
-      const visibleCount = subtree.filter((it) => this.flatList.has(it)).length
-      if (visibleCount > 0) {
-        this.flatList.removeAfter(taskId, visibleCount)
-      }
-    }
-    return this.collapsedIds.has(taskId)
-  }
-
-  setCollapsed(taskId: TaskId, collapsed: boolean): void {
-    if (this.collapsedIds.has(taskId) === collapsed) {
-      return
-    }
-    this.toggleCollapse(taskId)
-  }
-
-  isCollapsed(taskId: TaskId): boolean {
-    return this.collapsedIds.has(taskId)
-  }
-
-  expandAll(): void {
-    this.collapsedIds.clear()
-    this.flatList.clear()
-    this.flatList.add(...this.tasks.allIds())
-  }
-
-  collapseAll(): void {
-    const tasks = this.tasks.getAll()
-    for (const task of tasks) {
-      if (task.type === 'summary') {
-        this.collapsedIds.add(task.id)
-      }
-    }
-
-    this.flatList.clear()
-    for (const task of tasks) {
-      const parentId = task.parentId
-      const hidden =
-        parentId !== null &&
-        this.tasks.has(parentId) &&
-        (this.collapsedIds.has(parentId) || !this.flatList.has(parentId))
-      if (!hidden) {
-        this.flatList.add(task.id)
-      }
-    }
-  }
-
-  isVisible(taskId: TaskId): boolean {
-    return this.flatList.has(taskId)
-  }
-
-  private insertTaskAfter(task: Task, relativeId?: TaskId): Task {
-    const anchor = relativeId === undefined ? this.tasks.add(task) : this.tasks.addAfter(task, relativeId)
-    this.showTask(task, anchor)
-    this.updateDates(task)
-    return task
-  }
-
-  private insertTaskBefore(task: Task, relativeId?: TaskId): Task {
-    const anchor = relativeId === undefined ? this.tasks.add(task) : this.tasks.addBefore(task, relativeId)
-    this.showTask(task, anchor)
-    this.updateDates(task)
-    return task
-  }
-
-  private showTask(task: Task, relativeId: TaskId | null): void {
-    if (this.isHidden(task.id)) {
-      return
-    }
-
-    let anchor = relativeId
-    while (anchor !== null && !this.flatList.has(anchor)) {
-      anchor = this.tasks.get(anchor)?.parentId ?? null
-    }
-
-    if (anchor === null) {
-      this.flatList.addAt(0, task.id)
-    } else {
-      this.flatList.addAfter(anchor, task.id)
-    }
-  }
-
-  private isHidden(taskId: TaskId): boolean {
-    for (const ancestorId of this.ancestors(taskId)) {
-      if (this.collapsedIds.has(ancestorId)) {
-        return true
-      }
-    }
-
-    return false
-  }
-
-  private updateDates(task: Task): void {
-    const id = task.id
-    const oldRange = this.timings.get(id)
-
-    switch (task.type) {
-      case 'milestone':
-        this.timings.set(id, { startDate: task.date, endDate: task.date })
-        break
-      case 'task':
-        this.timings.set(id, { startDate: task.startDate, endDate: task.endDate })
-        break
-      case 'summary': {
-        const now = new Date()
-        this.timings.set(id, this.rollupChildDates(id) ?? oldRange ?? { startDate: now, endDate: now })
-        break
-      }
-    }
-    const newRange = this.timings.get(id)
-
-    if (
-      newRange?.startDate.getTime() !== oldRange?.startDate.getTime() ||
-      newRange?.endDate.getTime() !== oldRange?.endDate.getTime()
-    ) {
-      const parent = task.parentId != null ? this.tasks.get(task.parentId) : null
-      if (parent) {
-        this.updateDates(parent)
-      }
-    }
-  }
-
-  private rollupChildDates(id: TaskId): ITimeRange | null {
-    let minStart = Infinity
-    let maxEnd = -Infinity
-
-    for (const childId of this.getChildren(id)) {
-      const range = this.timings.get(childId)
-      if (!range) continue
-      minStart = Math.min(minStart, range.startDate.getTime())
-      maxEnd = Math.max(maxEnd, range.endDate.getTime())
-    }
-
-    if (minStart === Infinity || maxEnd === -Infinity) {
-      return null
-    }
-    return { startDate: new Date(minStart), endDate: new Date(maxEnd) }
   }
 
   private createTask(id: TaskId, input: ITaskInput): Task {
