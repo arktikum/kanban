@@ -1,6 +1,7 @@
 export type {
   ITaskBase,
   ITaskHierarchy,
+  ITaskInitial,
   ITaskInput,
   ITaskMilestone,
   ITaskStandard,

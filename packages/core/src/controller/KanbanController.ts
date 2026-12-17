@@ -17,6 +17,7 @@ import type {
   TaskType,
   Unsubscribe,
 } from '@/types/index.ts'
+import type { ITaskInitial } from '@/types/task.ts'
 
 import { EventEmitter } from '@/events/EventEmitter.ts'
 import { DEFAULT_KANBAN_COLUMNS } from '@/types/index.ts'
@@ -33,6 +34,19 @@ function toDate(value: Date | string | number | undefined, fallback: Date): Date
 
 function clampProgress(progress: number): number {
   return Math.max(0, Math.min(100, progress))
+}
+
+/**
+ * Orders tasks by their LexoRank. Ranked tasks are compared lexicographically
+ * (binary, locale-free); tasks without a rank sort after ranked tasks.
+ */
+function compareLexoRank(a: ITaskInitial, b: ITaskInitial): number {
+  if (a.lexoRank && b.lexoRank) {
+    if (a.lexoRank < b.lexoRank) return -1
+    if (a.lexoRank > b.lexoRank) return 1
+    return 0
+  }
+  return a.lexoRank ? -1 : b.lexoRank ? 1 : 0
 }
 
 function endDateFromDuration(startDate: Date, durationDays: number): Date {
@@ -141,9 +155,20 @@ export class KanbanController {
     this.events.emit('columns:changed', {})
   }
 
+  initialize(input: readonly ITaskInitial[]): void {
+    const tasks = input.toSorted(compareLexoRank);
+
+    this.clear();
+
+    for (const task of tasks) {
+      this.addTask(task, task.categoryId ?? undefined)
+    }
+  }
+
   addTask(input: ITaskInput, columnId?: CategoryId): Task {
-    const task = this.createAndStore(input)
-    this.assignToColumn(task.id, this.resolveColumnId(columnId), null)
+    const targetColumnId = this.resolveColumnId(columnId)
+    const task = this.createAndStore(input, targetColumnId)
+    this.assignToColumn(task.id, targetColumnId, null)
 
     this.events.emit('tasks:added', { tasks: [task] })
     this.events.emit('columns:changed', {})
@@ -152,7 +177,7 @@ export class KanbanController {
 
   addTasks(inputs: readonly ITaskInput[], columnId?: CategoryId): readonly Task[] {
     const targetColumnId = this.resolveColumnId(columnId)
-    const tasks = inputs.map((input) => this.createAndStore(input))
+    const tasks = inputs.map((input) => this.createAndStore(input, targetColumnId))
     for (const task of tasks) {
       this.assignToColumn(task.id, targetColumnId, null)
     }
@@ -297,15 +322,15 @@ export class KanbanController {
     this.events.off(event, handler)
   }
 
-  private createAndStore(input: ITaskInput): Task {
+  private createAndStore(input: ITaskInput, categoryId: CategoryId | null): Task {
     const id = input.id ?? this.generateId()
     invariant(!this.tasks.has(id), `Task with id "${id}" already exists`)
-    const task = this.createTask(id, input)
+    const task = this.createTask(id, input, categoryId)
     this.tasks.set(id, task)
     return task
   }
 
-  private createTask(id: TaskId, input: ITaskInput): Task {
+  private createTask(id: TaskId, input: ITaskInput, categoryId: CategoryId | null): Task {
     const type: TaskType = input.type ?? 'task'
     const now = new Date()
 
@@ -317,7 +342,7 @@ export class KanbanController {
           name: input.name,
           date: toDate(input.startDate, now),
           parentId: input.parentId ?? null,
-          categoryId: input.categoryId,
+          categoryId: categoryId ?? undefined,
         }
 
       case 'summary':
@@ -326,7 +351,7 @@ export class KanbanController {
           type: 'summary',
           name: input.name,
           parentId: input.parentId ?? null,
-          categoryId: input.categoryId,
+          categoryId: categoryId ?? undefined,
         }
 
       case 'task': {
@@ -343,7 +368,7 @@ export class KanbanController {
           progress: clampProgress(input.progress ?? 0),
           finished: input.finished ?? false,
           parentId: input.parentId ?? null,
-          categoryId: input.categoryId,
+          categoryId: categoryId ?? undefined,
         }
       }
     }

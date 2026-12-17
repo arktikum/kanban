@@ -76,6 +76,10 @@ export interface ITaskInput {
   progress?: number
   finished?: boolean
   parentId?: TaskId | null
+}
+
+export interface ITaskInitial extends ITaskInput {
+  lexoRank?: string
   categoryId?: CategoryId
 }
 
