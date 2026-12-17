@@ -1,10 +1,7 @@
-import type { TaskStore } from '@/core/TaskStore.ts'
-
 import type { ITaskCategory } from './category.ts'
 
 export interface IKanbanOptions {
   readonly columns?: readonly ITaskCategory[]
-  readonly taskStore?: TaskStore
 }
 
 export const DEFAULT_KANBAN_COLUMNS: readonly ITaskCategory[] = [

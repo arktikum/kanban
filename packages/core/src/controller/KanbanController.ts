@@ -1,7 +1,7 @@
 /**
  * KanbanController - Facade coordinating the headless Kanban board.
  *
- * The controller owns the task store plus column membership/ordering and
+ * The controller owns task storage plus column membership/ordering and
  * exposes a small, framework-agnostic API for building custom UIs.
  */
 
@@ -14,16 +14,36 @@ import type {
   ITaskUpdate,
   Task,
   TaskId,
+  TaskType,
   Unsubscribe,
 } from '@/types/index.ts'
 
-import { TaskStore } from '@/core/TaskStore.ts'
 import { EventEmitter } from '@/events/EventEmitter.ts'
 import { DEFAULT_KANBAN_COLUMNS } from '@/types/index.ts'
+import { MS_PER_DAY } from '@/utils/date.ts'
+import { invariant } from '@/utils/invariant.ts'
+
+function toDate(value: Date | string | number | undefined, fallback: Date): Date {
+  if (value === undefined) return fallback
+  if (value instanceof Date) return value
+  const date = new Date(value)
+  invariant(!isNaN(date.getTime()), 'Invalid date value')
+  return date
+}
+
+function clampProgress(progress: number): number {
+  return Math.max(0, Math.min(100, progress))
+}
+
+function endDateFromDuration(startDate: Date, durationDays: number): Date {
+  return new Date(startDate.getTime() + durationDays * MS_PER_DAY)
+}
 
 export class KanbanController {
-  private readonly taskStore: TaskStore
   private readonly events: EventEmitter<IKanbanEventMap>
+
+  private readonly tasks = new Map<TaskId, Task>()
+  private idCounter = 0
 
   private _columns: ITaskCategory[] = []
   private readonly columnTasks = new Map<CategoryId, TaskId[]>()
@@ -34,7 +54,6 @@ export class KanbanController {
 
   constructor(options: Partial<IKanbanOptions> = {}) {
     this.events = new EventEmitter()
-    this.taskStore = options.taskStore ?? new TaskStore()
 
     const columns = options.columns ?? DEFAULT_KANBAN_COLUMNS
     this._columns = [...columns]
@@ -44,7 +63,7 @@ export class KanbanController {
   }
 
   get taskCount(): number {
-    return this.taskStore.size
+    return this.tasks.size
   }
 
   get columnCount(): number {
@@ -71,7 +90,7 @@ export class KanbanController {
     const ids = this.columnTasks.get(columnId) ?? []
     const tasks: Task[] = []
     for (const id of ids) {
-      const task = this.taskStore.get(id)
+      const task = this.tasks.get(id)
       if (task) {
         tasks.push(task)
       }
@@ -84,11 +103,7 @@ export class KanbanController {
   }
 
   getTask(taskId: TaskId): Task | undefined {
-    return this.taskStore.get(taskId)
-  }
-
-  getTaskStore(): TaskStore {
-    return this.taskStore
+    return this.tasks.get(taskId)
   }
 
   addColumn(column: ITaskCategory): void {
@@ -127,7 +142,7 @@ export class KanbanController {
   }
 
   addTask(input: ITaskInput, columnId?: CategoryId): Task {
-    const task = this.taskStore.add(input)
+    const task = this.createAndStore(input)
     this.assignToColumn(task.id, this.resolveColumnId(columnId), null)
 
     this.events.emit('tasks:added', { tasks: [task] })
@@ -136,8 +151,8 @@ export class KanbanController {
   }
 
   addTasks(inputs: readonly ITaskInput[], columnId?: CategoryId): readonly Task[] {
-    const tasks = this.taskStore.addMany(inputs)
     const targetColumnId = this.resolveColumnId(columnId)
+    const tasks = inputs.map((input) => this.createAndStore(input))
     for (const task of tasks) {
       this.assignToColumn(task.id, targetColumnId, null)
     }
@@ -148,11 +163,13 @@ export class KanbanController {
   }
 
   updateTask(id: TaskId, updates: ITaskUpdate): Task | undefined {
-    const task = this.taskStore.update(id, updates)
-    if (task) {
-      this.events.emit('tasks:updated', { taskIds: [id] })
-    }
-    return task
+    const existing = this.tasks.get(id)
+    if (!existing) return undefined
+
+    const updated = this.applyUpdates(existing, updates)
+    this.tasks.set(id, updated)
+    this.events.emit('tasks:updated', { taskIds: [id] })
+    return updated
   }
 
   removeTask(id: TaskId): boolean {
@@ -160,7 +177,12 @@ export class KanbanController {
   }
 
   removeTasks(ids: readonly TaskId[]): readonly TaskId[] {
-    const removed = this.taskStore.removeMany(ids)
+    const removed: TaskId[] = []
+    for (const id of ids) {
+      if (this.tasks.delete(id)) {
+        removed.push(id)
+      }
+    }
 
     for (const taskId of removed) {
       const columnId = this.taskColumn.get(taskId)
@@ -190,7 +212,7 @@ export class KanbanController {
   }
 
   moveTask(taskId: TaskId, columnId: CategoryId, beforeId: TaskId | null = null): boolean {
-    if (!this.taskStore.has(taskId) || !this.columnTasks.has(columnId)) {
+    if (!this.tasks.has(taskId) || !this.columnTasks.has(columnId)) {
       return false
     }
 
@@ -205,7 +227,7 @@ export class KanbanController {
   }
 
   selectTask(taskId: TaskId, multiSelect = false): void {
-    if (!this.taskStore.has(taskId)) {
+    if (!this.tasks.has(taskId)) {
       return
     }
 
@@ -236,7 +258,7 @@ export class KanbanController {
   }
 
   startEditing(taskId: TaskId): void {
-    if (!this.taskStore.has(taskId)) {
+    if (!this.tasks.has(taskId)) {
       return
     }
 
@@ -251,7 +273,7 @@ export class KanbanController {
   }
 
   clear(): void {
-    this.taskStore.clear()
+    this.tasks.clear()
     for (const taskIds of this.columnTasks.values()) {
       taskIds.length = 0
     }
@@ -273,6 +295,106 @@ export class KanbanController {
 
   off<K extends keyof IKanbanEventMap>(event: K, handler: (payload: IKanbanEventMap[K]) => void): void {
     this.events.off(event, handler)
+  }
+
+  private createAndStore(input: ITaskInput): Task {
+    const id = input.id ?? this.generateId()
+    invariant(!this.tasks.has(id), `Task with id "${id}" already exists`)
+    const task = this.createTask(id, input)
+    this.tasks.set(id, task)
+    return task
+  }
+
+  private createTask(id: TaskId, input: ITaskInput): Task {
+    const type: TaskType = input.type ?? 'task'
+    const now = new Date()
+
+    switch (type) {
+      case 'milestone':
+        return {
+          id,
+          type: 'milestone',
+          name: input.name,
+          date: toDate(input.startDate, now),
+          parentId: input.parentId ?? null,
+          categoryId: input.categoryId,
+        }
+
+      case 'summary':
+        return {
+          id,
+          type: 'summary',
+          name: input.name,
+          parentId: input.parentId ?? null,
+          categoryId: input.categoryId,
+        }
+
+      case 'task': {
+        const startDate = toDate(input.startDate, now)
+        const endDate =
+          input.endDate !== undefined ? toDate(input.endDate, now) : endDateFromDuration(startDate, input.duration ?? 1)
+
+        return {
+          id,
+          type: 'task',
+          name: input.name,
+          startDate,
+          endDate,
+          progress: clampProgress(input.progress ?? 0),
+          finished: input.finished ?? false,
+          parentId: input.parentId ?? null,
+          categoryId: input.categoryId,
+        }
+      }
+    }
+  }
+
+  private applyUpdates(task: Task, updates: ITaskUpdate): Task {
+    const { name, startDate, endDate, duration, progress, finished, categoryId } = updates
+
+    switch (task.type) {
+      case 'milestone': {
+        return {
+          ...task,
+          name: name ?? task.name,
+          date: startDate !== undefined ? toDate(startDate, task.date) : task.date,
+          categoryId: categoryId !== undefined ? categoryId ?? undefined : task.categoryId,
+        }
+      }
+
+      case 'summary': {
+        return {
+          ...task,
+          name: name ?? task.name,
+          categoryId: categoryId !== undefined ? categoryId ?? undefined : task.categoryId,
+        }
+      }
+
+      case 'task': {
+        let newStartDate = task.startDate
+        let newEndDate = task.endDate
+
+        if (startDate !== undefined) {
+          newStartDate = toDate(startDate, task.startDate)
+        }
+
+        if (endDate !== undefined) {
+          newEndDate = toDate(endDate, task.endDate)
+        } else if (duration !== undefined) {
+          newEndDate = endDateFromDuration(newStartDate, duration)
+        }
+
+        return {
+          ...task,
+          name: name ?? task.name,
+          startDate: newStartDate,
+          endDate: newEndDate,
+          progress: progress !== undefined ? clampProgress(progress) : task.progress,
+          finished: finished !== undefined ? finished : task.finished,
+          categoryId: categoryId !== undefined ? categoryId ?? undefined : task.categoryId,
+        }
+      }
+    }
   }
 
   private resolveColumnId(columnId?: CategoryId): CategoryId | null {
@@ -307,5 +429,9 @@ export class KanbanController {
 
     targetTaskIds.splice(beforeIndex, 0, taskId)
     this.taskColumn.set(taskId, columnId)
+  }
+
+  private generateId(): TaskId {
+    return `task_${++this.idCounter}`
   }
 }

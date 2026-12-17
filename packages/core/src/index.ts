@@ -33,6 +33,4 @@ export type { IKanbanEventMap, Unsubscribe, IEventEmitter } from './types/index.
 export type { IKanbanOptions } from './types/index.ts'
 export { DEFAULT_KANBAN_COLUMNS } from './types/index.ts'
 
-export { TaskStore } from './core/TaskStore.ts'
-
 export { EventEmitter } from './events/EventEmitter.ts'

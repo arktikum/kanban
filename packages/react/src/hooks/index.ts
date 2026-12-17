@@ -1,6 +1,6 @@
 export { useColumnTasks } from './useColumnTasks.ts'
 export { useColumns } from './useColumns.ts'
-export { useKanban, useTaskStore } from './useKanban.ts'
+export { useKanban } from './useKanban.ts'
 export { useSelection } from './useSelection.ts'
 export type { UseSelectionResult } from './useSelection.ts'
 export { useTaskEditing } from './useTaskEditing.ts'

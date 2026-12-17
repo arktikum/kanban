@@ -1,4 +1,4 @@
-import { createKanban, TaskStore } from '@arktikum/kanban-core'
+import { createKanban } from '@arktikum/kanban-core'
 import { Kanban } from '@arktikum/kanban-react'
 import {
   Body,
@@ -26,15 +26,14 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
 
-  const { kanban, taskStore } = useMemo(() => {
-    const taskStore = new TaskStore()
-    const kanban = createKanban({ taskStore, columns: MOCK_CATEGORIES })
+  const kanban = useMemo(() => {
+    const kanban = createKanban({ columns: MOCK_CATEGORIES })
 
     for (const { input, columnId } of generateMockTasks(sampleSize)) {
       kanban.addTask(input, columnId)
     }
 
-    return { kanban, taskStore }
+    return kanban
   }, [sampleSize])
 
   const toggleTheme = useCallback(() => {
@@ -59,10 +58,7 @@ export function App() {
     <Layout>
       <Header title="Arktikum Kanban" />
       <Body>
-        <Kanban
-          controller={kanban}
-          taskStore={taskStore}
-        >
+        <Kanban controller={kanban}>
           <Kanban.Board />
         </Kanban>
         <FloatingToolbar>

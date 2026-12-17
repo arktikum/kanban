@@ -6,16 +6,15 @@
  *
  * @example
  * ```tsx
- * import { createKanban, TaskStore } from '@arktikum/kanban-core'
+ * import { createKanban } from '@arktikum/kanban-core'
  * import { Kanban } from '@arktikum/kanban-react'
  * import '@arktikum/kanban-react/styles.css'
  *
- * const taskStore = new TaskStore()
- * const kanban = createKanban({ taskStore })
+ * const kanban = createKanban()
  *
  * function App() {
  *   return (
- *     <Kanban controller={kanban} taskStore={taskStore}>
+ *     <Kanban controller={kanban}>
  *       <Kanban.Board />
  *     </Kanban>
  *   )
@@ -43,5 +42,5 @@ export type {
 } from '@/context/index.ts'
 
 // Hooks
-export { useColumnTasks, useColumns, useKanban, useSelection, useTaskEditing, useTaskStore } from '@/hooks/index.ts'
+export { useColumnTasks, useColumns, useKanban, useSelection, useTaskEditing } from '@/hooks/index.ts'
 export type { UseSelectionResult, UseTaskEditingResult } from '@/hooks/index.ts'

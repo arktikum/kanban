@@ -1,8 +1,6 @@
 import type { KanbanController } from '@arktikum/kanban-core'
 import type { ReactNode } from 'react'
 
-import { TaskStore } from '@arktikum/kanban-core'
-
 import type { KanbanComponents } from '@/types/components.ts'
 
 import { KanbanDragProvider, KanbanProvider, useKanbanContext } from '@/context/index.ts'
@@ -18,17 +16,15 @@ import styles from './Kanban.module.css'
 
 export interface KanbanProps {
   controller: KanbanController
-  taskStore: TaskStore
   children?: ReactNode
   className?: string
   components?: KanbanComponents
 }
 
-export function Kanban({ controller, taskStore, children, className, components }: KanbanProps) {
+export function Kanban({ controller, children, className, components }: KanbanProps) {
   return (
     <KanbanProvider
       controller={controller}
-      taskStore={taskStore}
       components={components}
     >
       <KanbanDragProvider>

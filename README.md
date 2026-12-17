@@ -24,21 +24,17 @@ pnpm add @arktikum/kanban-core @arktikum/kanban-react
 ```
 
 ```tsx
-import { createKanban, TaskStore } from '@arktikum/kanban-core'
+import { createKanban } from '@arktikum/kanban-core'
 import { Kanban } from '@arktikum/kanban-react'
 import '@arktikum/kanban-react/styles.css'
 
-const taskStore = new TaskStore()
-const kanban = createKanban({ taskStore })
+const kanban = createKanban()
 
 kanban.addTask({ id: 't1', name: 'Design' }, 'todo')
 
 export function App() {
   return (
-    <Kanban
-      controller={kanban}
-      taskStore={taskStore}
-    >
+    <Kanban controller={kanban}>
       <Kanban.Board />
     </Kanban>
   )
@@ -53,7 +49,6 @@ own columns via `createKanban({ columns })`.
 ```tsx
 <Kanban
   controller={kanban}
-  taskStore={taskStore}
   components={{ Column: MyColumn }}
 >
   <Kanban.Board />
