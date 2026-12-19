@@ -155,14 +155,20 @@ export class KanbanController {
     this.events.emit('columns:changed', {})
   }
 
-  initialize(input: readonly ITaskInitial[]): void {
-    const tasks = input.toSorted(compareLexoRank);
+  hydrate(input: readonly ITaskInitial[]): void {
+    const tasks = input.toSorted(compareLexoRank)
 
-    this.clear();
+    this.resetState()
 
+    const added: Task[] = []
     for (const task of tasks) {
-      this.addTask(task, task.categoryId ?? undefined)
+      const targetColumnId = this.resolveColumnId(task.categoryId)
+      const created = this.createAndStore(task, targetColumnId)
+      this.assignToColumn(created.id, targetColumnId, null)
+      added.push(created)
     }
+
+    this.events.emit('tasks:hydrated', { tasks: added })
   }
 
   addTask(input: ITaskInput, columnId?: CategoryId): Task {
@@ -245,8 +251,9 @@ export class KanbanController {
       return false
     }
 
-    this.assignToColumn(taskId, columnId, beforeId)
-    this.events.emit('tasks:moved', { taskId, columnId, beforeId })
+    const position = this.assignToColumn(taskId, columnId, beforeId)
+
+    this.events.emit('tasks:moved', { taskId, columnId, beforeId, index: position })
     this.events.emit('columns:changed', {})
     return true
   }
@@ -298,13 +305,7 @@ export class KanbanController {
   }
 
   clear(): void {
-    this.tasks.clear()
-    for (const taskIds of this.columnTasks.values()) {
-      taskIds.length = 0
-    }
-    this.taskColumn.clear()
-    this._selectedTaskIds.clear()
-    this._editingTaskId = null
+    this.resetState()
 
     this.events.emit('columns:changed', {})
     this.events.emit('selection:changed', {})
@@ -429,7 +430,7 @@ export class KanbanController {
     return this._columns[0]?.id ?? null
   }
 
-  private assignToColumn(taskId: TaskId, columnId: CategoryId | null, beforeId: TaskId | null): void {
+  private assignToColumn(taskId: TaskId, columnId: CategoryId | null, beforeId: TaskId | null): number {
     const previousColumnId = this.taskColumn.get(taskId)
     if (previousColumnId !== undefined) {
       const previousTaskIds = this.columnTasks.get(previousColumnId)
@@ -443,7 +444,7 @@ export class KanbanController {
     this.taskColumn.delete(taskId)
 
     if (columnId === null || !this.columnTasks.has(columnId)) {
-      return
+      return -1
     }
 
     const targetTaskIds = this.columnTasks.get(columnId)!
@@ -454,6 +455,18 @@ export class KanbanController {
 
     targetTaskIds.splice(beforeIndex, 0, taskId)
     this.taskColumn.set(taskId, columnId)
+
+    return beforeIndex
+  }
+
+  private resetState(): void {
+    this.tasks.clear()
+    for (const taskIds of this.columnTasks.values()) {
+      taskIds.length = 0
+    }
+    this.taskColumn.clear()
+    this._selectedTaskIds.clear()
+    this._editingTaskId = null
   }
 
   private generateId(): TaskId {

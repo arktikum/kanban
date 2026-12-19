@@ -8,6 +8,9 @@ export interface IKanbanEventMap {
   'tasks:added': {
     readonly tasks: readonly Task[]
   }
+  'tasks:hydrated': {
+    readonly tasks: readonly Task[]
+  }
   'tasks:updated': {
     readonly taskIds: readonly TaskId[]
   }
@@ -18,6 +21,7 @@ export interface IKanbanEventMap {
     readonly taskId: TaskId
     readonly columnId: CategoryId | null
     readonly beforeId: TaskId | null
+    readonly index: number
   }
   'columns:changed': {}
   'selection:changed': {}
