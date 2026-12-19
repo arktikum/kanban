@@ -10,6 +10,7 @@ const SCROLLABLE_COLUMN_ID: CategoryId = 'todo'
 const OTHER_COLUMN_IDS: CategoryId[] = ['in-progress', 'done']
 const SCROLLABLE_COLUMN_TASK_COUNT = 25
 const LONG_TASK_EVERY = 4
+const PROGRESS_PROBABILITY = 0.35 // ~35% of tasks get a progress value
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
 
@@ -46,6 +47,11 @@ function getTaskName(index: number): string {
   return TASK_NAMES[index % TASK_NAMES.length]!
 }
 
+function getProgress(index: number): number {
+  if (Math.random() >= PROGRESS_PROBABILITY) return 0
+  return (index * 7) % 101
+}
+
 export interface MockTask {
   input: ITaskInput
   columnId: CategoryId
@@ -63,7 +69,7 @@ export function generateMockTasks(size: number): MockTask[] {
         name: getTaskName(index),
         startDate,
         endDate: new Date(startDate.getTime() + DAY),
-        progress: (index * 7) % 101,
+        progress: getProgress(index),
       },
       columnId,
     })
