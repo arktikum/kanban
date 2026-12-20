@@ -1,6 +1,8 @@
 export { useColumnTasks } from './useColumnTasks.ts'
 export { useColumns } from './useColumns.ts'
 export { useKanban } from './useKanban.ts'
+export { useSidebarCollapse } from './useSidebarCollapse.ts'
+export type { UseSidebarCollapseOptions, UseSidebarCollapseResult } from './useSidebarCollapse.ts'
 export { useSelection } from './useSelection.ts'
 export type { UseSelectionResult } from './useSelection.ts'
 export { useTaskEditing } from './useTaskEditing.ts'

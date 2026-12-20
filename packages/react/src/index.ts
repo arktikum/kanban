@@ -15,7 +15,10 @@
  * function App() {
  *   return (
  *     <Kanban controller={kanban}>
- *       <Kanban.Board />
+ *       <Kanban.Container>
+ *         <Kanban.Sidebar />
+ *         <Kanban.Board />
+ *       </Kanban.Container>
  *     </Kanban>
  *   )
  * }
@@ -27,20 +30,48 @@ import '@/styles/theme.css'
 import '@/styles/themes/dark.css'
 
 // Components
-export { Board, Card, Column, Kanban, Sidebar } from '@/components/index.ts'
-export type { BoardProps, CardProps, ColumnProps, KanbanProps, SidebarProps } from '@/components/index.ts'
+export { Board, Card, Column, Container, Kanban, Sidebar } from '@/components/index.ts'
+export type {
+  BoardProps,
+  CardProps,
+  ColumnProps,
+  ContainerProps,
+  KanbanProps,
+  SidebarProps,
+} from '@/components/index.ts'
 
 export type { KanbanComponents } from '@/types/components.ts'
 
 // Context
-export { KanbanDragProvider, KanbanProvider, useKanbanContext, useKanbanDragContext } from '@/context/index.ts'
+export {
+  KanbanDragProvider,
+  KanbanProvider,
+  SidebarCollapseProvider,
+  useKanbanContext,
+  useKanbanDragContext,
+  useSidebarCollapseContext,
+} from '@/context/index.ts'
 export type {
   KanbanContextValue,
   KanbanDragContextValue,
   KanbanDragProviderProps,
   KanbanProviderProps,
+  SidebarCollapseContextValue,
+  SidebarCollapseProviderProps,
 } from '@/context/index.ts'
 
 // Hooks
-export { useColumnTasks, useColumns, useKanban, useSelection, useTaskEditing } from '@/hooks/index.ts'
-export type { UseSelectionResult, UseTaskEditingResult } from '@/hooks/index.ts'
+export {
+  useColumnTasks,
+  useColumns,
+  useKanban,
+  useSelection,
+  useSidebarCollapse,
+  useTaskEditing,
+} from '@/hooks/index.ts'
+export type {
+  UseSelectionResult,
+  UseSidebarCollapseOptions,
+  UseSidebarCollapseResult,
+  UseTaskEditingResult,
+} from '@/hooks/index.ts'

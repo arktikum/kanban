@@ -35,7 +35,10 @@ kanban.addTask({ id: 't1', name: 'Design' }, 'todo')
 export function App() {
   return (
     <Kanban controller={kanban}>
-      <Kanban.Board />
+      <Kanban.Container>
+        <Kanban.Sidebar />
+        <Kanban.Board />
+      </Kanban.Container>
     </Kanban>
   )
 }
@@ -43,8 +46,8 @@ export function App() {
 
 The board ships with `To Do`, `In Progress`, and `Done` columns by default. Provide your
 own columns via `createKanban({ columns })`. Tasks without a category are kept in an
-unassigned-task sidebar on the left; drag them into a column to assign them. Disable the
-sidebar with `<Kanban.Board showSidebar={false} />`.
+unassigned-task sidebar on the left; drag them into a column to assign them. Omit
+`<Kanban.Sidebar />` to hide the sidebar.
 
 ## Composable and themeable
 
@@ -53,11 +56,14 @@ sidebar with `<Kanban.Board showSidebar={false} />`.
   controller={kanban}
   components={{ Column: MyColumn }}
 >
-  <Kanban.Board />
+  <Kanban.Container>
+    <Kanban.Sidebar />
+    <Kanban.Board />
+  </Kanban.Container>
 </Kanban>
 ```
 
-Every section (`Board`, `Column`, `Card`, `Sidebar`) can be replaced through `components`, and
+Every section (`Container`, `Board`, `Column`, `Card`, `Sidebar`) can be replaced through `components`, and
 `Board`/`Column` additionally accept `renderColumn`/`renderCard` render props for
 per-item customization. Colors and spacing are driven by CSS variables defined on the
 `.evk-kanban` scope; override them in your own stylesheet or use the bundled dark theme

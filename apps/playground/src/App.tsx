@@ -1,6 +1,7 @@
 import { Button } from '@arktikum/components-react'
 import {
-  Body, Favicon,
+  Body,
+  Favicon,
   FloatingToolbar,
   FloatingToolbarDivider,
   FloatingToolbarField,
@@ -57,11 +58,14 @@ export function App() {
 
   return (
     <Layout>
-      <Favicon/>
+      <Favicon />
       <Header title="Arktikum Kanban" />
       <Body>
         <Kanban controller={kanban}>
-          <Kanban.Board />
+          <Kanban.Container>
+            <Kanban.Sidebar />
+            <Kanban.Board />
+          </Kanban.Container>
         </Kanban>
         <FloatingToolbar>
           <FloatingToolbarSection>

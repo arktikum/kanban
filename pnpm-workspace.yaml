@@ -15,7 +15,7 @@ catalog:
   'vitest': 3.2.4
   'react': 18.3.1
   'react-dom': 18.3.1
-  '@arktikum/components-react': 0.0.1
+  '@arktikum/components-react': 0.0.2
   '@arktikum/components-site': 0.0.4
   '@types/node': 24.5.0
   '@types/react': 18.3.1

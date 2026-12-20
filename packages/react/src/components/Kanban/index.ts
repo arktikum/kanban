@@ -7,6 +7,9 @@ export type { CardProps } from './Card.tsx'
 export { Column } from './Column.tsx'
 export type { ColumnProps } from './Column.tsx'
 
+export { Container } from './Container.tsx'
+export type { ContainerProps } from './Container.tsx'
+
 export { Kanban } from './Kanban.tsx'
 export type { KanbanProps } from './Kanban.tsx'
 

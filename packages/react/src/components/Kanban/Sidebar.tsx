@@ -6,7 +6,7 @@ import { CollapseIcon, List, ListItem } from '@arktikum/components-react'
 import { UNASSIGNED_CATEGORY_ID } from '@arktikum/kanban-core'
 import { useCallback, useEffect, useState } from 'react'
 
-import { useKanbanDragContext } from '@/context/index.ts'
+import { useKanbanDragContext, useSidebarCollapseContext } from '@/context/index.ts'
 import { useColumnTasks, useKanban, useSelection, useTaskEditing } from '@/hooks/index.ts'
 
 import styles from './Sidebar.module.css'
@@ -17,8 +17,11 @@ export interface SidebarProps {
   className?: string
   title?: ReactNode
   headerActions?: ReactNode
-  onCollapse?: () => void
-  showCollapsibleIcons?: boolean
+  collapseIcon?: ReactNode
+  minWidth?: number
+  maxWidth?: number
+  onWidthChange?: (width: number) => void
+  width?: number
   onTaskClick?: (taskId: TaskId) => void
   onTaskDoubleClick?: (taskId: TaskId) => void
 }
@@ -27,8 +30,11 @@ export function Sidebar({
   className,
   title = 'Tasks',
   headerActions,
-  onCollapse,
-  showCollapsibleIcons = true,
+  collapseIcon,
+  minWidth = 160,
+  maxWidth = 600,
+  onWidthChange,
+  width,
   onTaskClick,
   onTaskDoubleClick,
 }: SidebarProps) {
@@ -37,6 +43,7 @@ export function Sidebar({
   const { selectedTaskIds, selectTask } = useSelection()
   const { editingTaskId, startEditing, stopEditing, commitEdit } = useTaskEditing()
   const { draggedTaskId, startDrag, endDrag } = useKanbanDragContext()
+  const sidebarCollapse = useSidebarCollapseContext()
   const [dropIndicator, setDropIndicator] = useState<DropIndicator | null>(null)
 
   useEffect(() => {
@@ -103,6 +110,10 @@ export function Sidebar({
     endDrag()
   }, [endDrag])
 
+  if (sidebarCollapse?.collapsible === true && sidebarCollapse?.collapsed === true) {
+    return null
+  }
+
   return (
     <List
       className={`${styles.sidebar} ${className ?? ''}`}
@@ -110,9 +121,14 @@ export function Sidebar({
       getItemId={(task) => task.id}
       title={title}
       headerActions={headerActions}
-      collapsible={showCollapsibleIcons}
-      collapseIcon={showCollapsibleIcons ? <CollapseIcon /> : undefined}
-      onCollapse={onCollapse}
+      collapsible={sidebarCollapse?.collapsible === true}
+      collapsed={false}
+      onCollapse={sidebarCollapse?.collapse}
+      collapseIcon={collapseIcon ?? <CollapseIcon />}
+      minWidth={minWidth}
+      maxWidth={maxWidth}
+      onWidthChange={onWidthChange}
+      width={width}
       dropIndicator={dropIndicator}
       renderItem={(task, _index, meta) => (
         <div
