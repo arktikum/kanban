@@ -5,6 +5,40 @@
   overflow: hidden;
 }
 
+.columnsArea {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sidebarBar {
+  display: flex;
+  align-items: center;
+  flex: 0 0 24px;
+  padding: 0 8px;
+  pointer-events: none;
+}
+
+.sidebarToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ark-icon-color);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.sidebarToggle:hover {
+  color: var(--ark-icon-color-hover);
+}
+
 .columns {
   display: grid;
   flex: 1;
@@ -15,4 +49,8 @@
   gap: var(--kanban-board-gap);
   padding: var(--kanban-board-padding);
   overflow: auto;
+}
+
+.columnsWithSidebar {
+  padding-top: 0;
 }

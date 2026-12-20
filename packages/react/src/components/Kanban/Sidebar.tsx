@@ -2,7 +2,7 @@ import type { DropIndicator } from '@arktikum/components-react'
 import type { TaskId } from '@arktikum/kanban-core'
 import type { ReactNode } from 'react'
 
-import { List, ListItem } from '@arktikum/components-react'
+import { CollapseIcon, List, ListItem } from '@arktikum/components-react'
 import { UNASSIGNED_CATEGORY_ID } from '@arktikum/kanban-core'
 import { useCallback, useEffect, useState } from 'react'
 
@@ -17,11 +17,21 @@ export interface SidebarProps {
   className?: string
   title?: ReactNode
   headerActions?: ReactNode
+  onCollapse?: () => void
+  showCollapsibleIcons?: boolean
   onTaskClick?: (taskId: TaskId) => void
   onTaskDoubleClick?: (taskId: TaskId) => void
 }
 
-export function Sidebar({ className, title = 'Tasks', headerActions, onTaskClick, onTaskDoubleClick }: SidebarProps) {
+export function Sidebar({
+  className,
+  title = 'Tasks',
+  headerActions,
+  onCollapse,
+  showCollapsibleIcons = true,
+  onTaskClick,
+  onTaskDoubleClick,
+}: SidebarProps) {
   const controller = useKanban()
   const tasks = useColumnTasks(UNASSIGNED_CATEGORY_ID)
   const { selectedTaskIds, selectTask } = useSelection()
@@ -100,6 +110,9 @@ export function Sidebar({ className, title = 'Tasks', headerActions, onTaskClick
       getItemId={(task) => task.id}
       title={title}
       headerActions={headerActions}
+      collapsible={showCollapsibleIcons}
+      collapseIcon={showCollapsibleIcons ? <CollapseIcon /> : undefined}
+      onCollapse={onCollapse}
       dropIndicator={dropIndicator}
       renderItem={(task, _index, meta) => (
         <div
