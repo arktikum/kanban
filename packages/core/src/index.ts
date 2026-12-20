@@ -31,6 +31,6 @@ export { duration } from './types/index.ts'
 export type { IKanbanEventMap, Unsubscribe, IEventEmitter } from './types/index.ts'
 
 export type { IKanbanOptions } from './types/index.ts'
-export { DEFAULT_KANBAN_COLUMNS } from './types/index.ts'
+export { DEFAULT_KANBAN_COLUMNS, UNASSIGNED_CATEGORY_ID } from './types/index.ts'
 
 export { EventEmitter } from './events/EventEmitter.ts'

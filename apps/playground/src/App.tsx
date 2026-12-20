@@ -1,8 +1,6 @@
-import { createKanban } from '@arktikum/kanban-core'
-import { Kanban } from '@arktikum/kanban-react'
+import { Button } from '@arktikum/components-react'
 import {
   Body,
-  Button,
   FloatingToolbar,
   FloatingToolbarDivider,
   FloatingToolbarField,
@@ -10,13 +8,16 @@ import {
   Header,
   Layout,
   Select,
-} from '@arktikum/site-components'
+} from '@arktikum/components-site'
+import { createKanban } from '@arktikum/kanban-core'
+import { Kanban } from '@arktikum/kanban-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { generateMockTasks, MOCK_CATEGORIES } from './data/mockData.ts'
 
+import '@arktikum/components-react/styles.css'
+import '@arktikum/components-site/styles.css'
 import '@arktikum/kanban-react/styles.css'
-import '@arktikum/site-components/styles.css'
 
 export function App() {
   const [sampleSize, setSampleSize] = useState(20)
@@ -75,9 +76,7 @@ export function App() {
             </FloatingToolbarField>
             <FloatingToolbarDivider />
             <Button onClick={addTask}>Add task</Button>
-            <Button onClick={toggleTheme}>
-              {theme === 'light' ? 'Dark' : 'Light'}
-            </Button>
+            <Button onClick={toggleTheme}>{theme === 'light' ? 'Dark' : 'Light'}</Button>
           </FloatingToolbarSection>
         </FloatingToolbar>
       </Body>

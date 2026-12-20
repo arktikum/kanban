@@ -14,7 +14,8 @@
   "dependencies": {
     "@arktikum/kanban-core": "workspace:*",
     "@arktikum/kanban-react": "workspace:*",
-    "@arktikum/site-components": "catalog:",
+    "@arktikum/components-react": "catalog:",
+    "@arktikum/components-site": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

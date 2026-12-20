@@ -51,11 +51,13 @@
     "access": "public"
   },
   "peerDependencies": {
+    "@arktikum/components-react": ">=0.0.1",
     "@arktikum/kanban-core": ">=0.0.1",
     "react": ">=18.0.0",
     "react-dom": ">=18.0.0"
   },
   "devDependencies": {
+    "@arktikum/components-react": "catalog:",
     "@arktikum/kanban-core": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "5.8.3",

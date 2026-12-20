@@ -9,3 +9,6 @@ export type { ColumnProps } from './Column.tsx'
 
 export { Kanban } from './Kanban.tsx'
 export type { KanbanProps } from './Kanban.tsx'
+
+export { Sidebar } from './Sidebar.tsx'
+export type { SidebarProps } from './Sidebar.tsx'

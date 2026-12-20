@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { beforeEach, describe, test } from 'vitest'
 
 import type { TaskId } from '@/types/index.ts'
+
 import { LexoRankController } from '@/lexoRank/LexoRankController.ts'
 
 function columnIds(lexoRank: LexoRankController, columnId: string): TaskId[] {
@@ -23,7 +24,7 @@ describe('LexoRankController', () => {
         { id: 'c', name: 'C', lexoRank: 'b' },
         { id: 'd', name: 'D', categoryId: 'done', lexoRank: 'a' },
       ],
-      'todo',
+      'todo'
     )
 
     assert.deepEqual(columnIds(lexoRank, 'todo'), ['b', 'c', 'a'])

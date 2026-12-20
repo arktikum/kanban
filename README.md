@@ -42,7 +42,9 @@ export function App() {
 ```
 
 The board ships with `To Do`, `In Progress`, and `Done` columns by default. Provide your
-own columns via `createKanban({ columns })`.
+own columns via `createKanban({ columns })`. Tasks without a category are kept in an
+unassigned-task sidebar on the left; drag them into a column to assign them. Disable the
+sidebar with `<Kanban.Board showSidebar={false} />`.
 
 ## Composable and themeable
 
@@ -55,7 +57,7 @@ own columns via `createKanban({ columns })`.
 </Kanban>
 ```
 
-Every section (`Board`, `Column`, `Card`) can be replaced through `components`, and
+Every section (`Board`, `Column`, `Card`, `Sidebar`) can be replaced through `components`, and
 `Board`/`Column` additionally accept `renderColumn`/`renderCard` render props for
 per-item customization. Colors and spacing are driven by CSS variables defined on the
 `.evk-kanban` scope; override them in your own stylesheet or use the bundled dark theme

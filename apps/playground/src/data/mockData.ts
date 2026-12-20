@@ -1,9 +1,12 @@
 import type { CategoryId, ITaskCategory, ITaskInput } from '@arktikum/kanban-core'
 
+import { UNASSIGNED_CATEGORY_ID } from '@arktikum/kanban-core'
+
 export const MOCK_CATEGORIES: ITaskCategory[] = [
   { id: 'todo', title: 'To Do', color: '#8b8b8b' },
   { id: 'in-progress', title: 'In Progress', color: '#8b5cf6' },
   { id: 'done', title: 'Done', color: '#10b981' },
+  { id: UNASSIGNED_CATEGORY_ID, title: 'Unassigned', color: '#64748b' },
 ]
 
 const SCROLLABLE_COLUMN_ID: CategoryId = 'todo'
@@ -11,6 +14,8 @@ const OTHER_COLUMN_IDS: CategoryId[] = ['in-progress', 'done']
 const SCROLLABLE_COLUMN_TASK_COUNT = 25
 const LONG_TASK_EVERY = 4
 const PROGRESS_PROBABILITY = 0.35 // ~35% of tasks get a progress value
+const UNASSIGNED_TASK_EVERY = 20 // ~35% of generated tasks stay unassigned (7 out of 20)
+const UNASSIGNED_TASK_COUNT = 7
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
 
@@ -81,7 +86,10 @@ export function generateMockTasks(size: number): MockTask[] {
 
   for (let index = 0; index < size; index++) {
     const offset = SCROLLABLE_COLUMN_TASK_COUNT + index
-    const columnId = OTHER_COLUMN_IDS[index % OTHER_COLUMN_IDS.length] ?? OTHER_COLUMN_IDS[0]!
+    const columnId: CategoryId =
+      index % UNASSIGNED_TASK_EVERY < UNASSIGNED_TASK_COUNT
+        ? UNASSIGNED_CATEGORY_ID
+        : (OTHER_COLUMN_IDS[index % OTHER_COLUMN_IDS.length] ?? OTHER_COLUMN_IDS[0]!)
     pushTask(offset, columnId)
   }
 

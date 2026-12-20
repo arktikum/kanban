@@ -27,8 +27,8 @@ import '@/styles/theme.css'
 import '@/styles/themes/dark.css'
 
 // Components
-export { Board, Card, Column, Kanban } from '@/components/index.ts'
-export type { BoardProps, CardProps, ColumnProps, KanbanProps } from '@/components/index.ts'
+export { Board, Card, Column, Kanban, Sidebar } from '@/components/index.ts'
+export type { BoardProps, CardProps, ColumnProps, KanbanProps, SidebarProps } from '@/components/index.ts'
 
 export type { KanbanComponents } from '@/types/components.ts'
 
