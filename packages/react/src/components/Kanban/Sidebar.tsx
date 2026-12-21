@@ -15,6 +15,7 @@ import '@/styles/components-react.css'
 
 export interface SidebarProps {
   className?: string
+  variant?: 'island' | 'default'
   title?: ReactNode
   headerActions?: ReactNode
   collapseIcon?: ReactNode
@@ -29,6 +30,7 @@ export interface SidebarProps {
 export function Sidebar({
   className,
   title = 'Tasks',
+  variant,
   headerActions,
   collapseIcon,
   minWidth = 160,
@@ -117,6 +119,7 @@ export function Sidebar({
   return (
     <List
       className={`${styles.sidebar} ${className ?? ''}`}
+      variant={variant}
       items={tasks}
       getItemId={(task) => task.id}
       title={title}

@@ -63,7 +63,7 @@ export function App() {
       <Body>
         <Kanban controller={kanban}>
           <Kanban.Container>
-            <Kanban.Sidebar />
+            <Kanban.Sidebar/>
             <Kanban.Board />
           </Kanban.Container>
         </Kanban>

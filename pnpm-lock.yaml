@@ -7,11 +7,11 @@ settings:
 catalogs:
   default:
     '@arktikum/components-react':
-      specifier: 0.0.2
-      version: 0.0.2
+      specifier: 0.0.3
+      version: 0.0.3
     '@arktikum/components-site':
-      specifier: 0.0.4
-      version: 0.0.4
+      specifier: 0.0.5
+      version: 0.0.5
     '@types/node':
       specifier: 24.5.0
       version: 24.5.0
@@ -100,10 +100,10 @@ importers:
     dependencies:
       '@arktikum/components-react':
         specifier: 'catalog:'
-        version: 0.0.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 0.0.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@arktikum/components-site':
         specifier: 'catalog:'
-        version: 0.0.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 0.0.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@arktikum/kanban-core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -155,7 +155,7 @@ importers:
     devDependencies:
       '@arktikum/components-react':
         specifier: 'catalog:'
-        version: 0.0.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 0.0.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@arktikum/kanban-core':
         specifier: workspace:*
         version: link:../core
@@ -192,14 +192,14 @@ importers:
 
 packages:
 
-  '@arktikum/components-react@0.0.2':
-    resolution: {integrity: sha512-WqUM/h++tO0hryf1i1jov/1IeU+Rrf9HwjhT5Wm/t1Op9nxpBE7I8NxRL8adO2yTKc8Bb8Ek/OaWrXNhc1Ea2g==}
+  '@arktikum/components-react@0.0.3':
+    resolution: {integrity: sha512-jRgJ8QvnFNL0ypobzQDfQktAXdP47AoL0V/MNctMgc+/aHU9PEbhBZDmaANfzFp2iWndLYUTTrzaqz7qjyW4gg==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
 
-  '@arktikum/components-site@0.0.4':
-    resolution: {integrity: sha512-rL5nUveIOXMoyct9ihYiWmryj789WEOj5+6nWhacLV+YFFDv80yLEfkexR0FOsJs1xYYAWGrUrIriRJsb41fUg==}
+  '@arktikum/components-site@0.0.5':
+    resolution: {integrity: sha512-fX8cmBxB1AAtluVsVOIQafiw0R455JtxIAKWNmuXepSqvywPaFAQ1eODvOG+yOTcIkFhPz/mD5bemJwV1FPpeQ==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -3648,12 +3648,12 @@ packages:
 
 snapshots:
 
-  '@arktikum/components-react@0.0.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@arktikum/components-react@0.0.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  '@arktikum/components-site@0.0.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@arktikum/components-site@0.0.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
