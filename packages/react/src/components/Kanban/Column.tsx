@@ -17,6 +17,7 @@ export interface ColumnProps {
   tasks?: readonly Task[]
   onTaskClick?: (taskId: TaskId) => void
   onTaskDoubleClick?: (taskId: TaskId) => void
+  onTaskNavigation?: (taskId: TaskId) => void
   renderCard?: (props: CardProps) => ReactNode
 }
 
@@ -40,6 +41,7 @@ export function Column({
   tasks: tasksProp,
   onTaskClick,
   onTaskDoubleClick,
+  onTaskNavigation,
   renderCard,
 }: ColumnProps) {
   const { controller, components } = useKanbanContext()
@@ -52,6 +54,7 @@ export function Column({
   const [dropBeforeId, setDropBeforeId] = useState<TaskId | null>(null)
   const cardsRef = useRef<HTMLDivElement>(null)
   const CardComp = components?.Card ?? Card
+  const isRenameEnabled = onTaskNavigation === undefined
 
   const handleCardClick = useCallback(
     (taskId: TaskId, e: React.MouseEvent) => {
@@ -63,10 +66,10 @@ export function Column({
 
   const handleCardDoubleClick = useCallback(
     (taskId: TaskId) => {
-      startEditing(taskId)
+      if (isRenameEnabled) startEditing(taskId)
       onTaskDoubleClick?.(taskId)
     },
-    [startEditing, onTaskDoubleClick]
+    [isRenameEnabled, startEditing, onTaskDoubleClick]
   )
 
   const handleCommitEdit = useCallback(
@@ -181,6 +184,7 @@ export function Column({
             isEditing: editingTaskId === task.id,
             onClick: handleCardClick,
             onDoubleClick: handleCardDoubleClick,
+            onNavigation: onTaskNavigation,
             onCommitEdit: handleCommitEdit,
             onCancelEdit: handleCancelEdit,
           }

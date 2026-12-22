@@ -25,6 +25,17 @@
   overflow-wrap: anywhere;
 }
 
+.nameLink {
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.nameLink:hover,
+.nameLink:focus-visible {
+  text-decoration: underline;
+}
+
 .editInput {
   width: 100%;
   padding: 0;

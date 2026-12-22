@@ -32,6 +32,7 @@ export interface CardProps {
   isEditing: boolean
   onClick: (taskId: TaskId, e: React.MouseEvent) => void
   onDoubleClick: (taskId: TaskId) => void
+  onNavigation?: (taskId: TaskId) => void
   onCommitEdit: (taskId: TaskId, name: string) => void
   onCancelEdit: (taskId: TaskId) => void
   onDragStart?: (taskId: TaskId, e: React.DragEvent<HTMLDivElement>) => void
@@ -45,6 +46,7 @@ export const Card = memo(function Card({
   isEditing,
   onClick,
   onDoubleClick,
+  onNavigation,
   onCommitEdit,
   onCancelEdit,
   onDragStart,
@@ -84,6 +86,24 @@ export const Card = memo(function Card({
       onCommitEdit(task.id, e.target.value)
     },
     [task.id, onCommitEdit]
+  )
+
+  const handleNameClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation()
+      onNavigation?.(task.id)
+    },
+    [task.id, onNavigation]
+  )
+
+  const handleNameKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        onNavigation?.(task.id)
+      }
+    },
+    [task.id, onNavigation]
   )
 
   const removeDragImage = useCallback(() => {
@@ -152,6 +172,16 @@ export const Card = memo(function Card({
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}
         />
+      ) : onNavigation ? (
+        <span
+          className={`${styles.name} ${styles.nameLink}`}
+          role="link"
+          tabIndex={0}
+          onClick={handleNameClick}
+          onKeyDown={handleNameKeyDown}
+        >
+          {task.name}
+        </span>
       ) : (
         <span className={styles.name}>{task.name}</span>
       )}

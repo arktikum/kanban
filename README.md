@@ -69,6 +69,15 @@ per-item customization. Colors and spacing are driven by CSS variables defined o
 `.evk-kanban` scope; override them in your own stylesheet or use the bundled dark theme
 by setting `data-theme="dark"` on an ancestor.
 
+## Task navigation
+
+Double-clicking a card renames the task. Pass `onTaskNavigation` to `Kanban.Board` to turn
+card names into links instead; this disables renaming cards on double click.
+
+```tsx
+<Kanban.Board onTaskNavigation={(taskId) => navigate(`/tasks/${taskId}`)} />
+```
+
 ## Development
 
 ```bash

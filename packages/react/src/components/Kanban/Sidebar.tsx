@@ -16,7 +16,7 @@ import '@/styles/components-react.css'
 export interface SidebarProps {
   className?: string
   variant?: 'island' | 'default'
-  title?: ReactNode
+  title?: string
   headerActions?: ReactNode
   collapseIcon?: ReactNode
   minWidth?: number

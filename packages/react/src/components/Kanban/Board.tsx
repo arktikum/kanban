@@ -18,10 +18,22 @@ export interface BoardProps {
   columns?: readonly ITaskCategory[]
   onTaskClick?: (taskId: TaskId) => void
   onTaskDoubleClick?: (taskId: TaskId) => void
+  /**
+   * Called when a task name is clicked. When provided, task names look like
+   * links and renaming on double click is disabled.
+   */
+  onTaskNavigation?: (taskId: TaskId) => void
   renderColumn?: (props: ColumnProps) => ReactNode
 }
 
-export function Board({ className, columns: columnsProp, onTaskClick, onTaskDoubleClick, renderColumn }: BoardProps) {
+export function Board({
+  className,
+  columns: columnsProp,
+  onTaskClick,
+  onTaskDoubleClick,
+  onTaskNavigation,
+  renderColumn,
+}: BoardProps) {
   const { controller, components } = useKanbanContext()
   const sidebarCollapse = useSidebarCollapseContext()
   const controllerColumns = useColumns()
@@ -60,6 +72,7 @@ export function Board({ className, columns: columnsProp, onTaskClick, onTaskDoub
             tasks: controller.getColumnTasks(column.id),
             onTaskClick,
             onTaskDoubleClick,
+            onTaskNavigation,
           }
 
           return renderColumn ? (
