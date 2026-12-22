@@ -1,4 +1,4 @@
-import { Button } from '@arktikum/components-react'
+import { Button, Select } from '@arktikum/components-react'
 import {
   Body,
   Favicon,
@@ -8,7 +8,6 @@ import {
   FloatingToolbarSection,
   Header,
   Layout,
-  Select,
 } from '@arktikum/components-site'
 import { createKanban } from '@arktikum/kanban-core'
 import { Kanban } from '@arktikum/kanban-react'
