@@ -53,6 +53,7 @@ export const Card = memo(function Card({
   const { startDrag, endDrag } = useKanbanDragContext()
   const inputRef = useRef<HTMLInputElement>(null)
   const dragImageRef = useRef<HTMLElement | null>(null)
+  const startDragTimerRef = useRef<number | undefined>(undefined)
   const [editValue, setEditValue] = useState(task.name)
 
   useEffect(() => {
@@ -96,10 +97,13 @@ export const Card = memo(function Card({
     (e: React.DragEvent<HTMLDivElement>) => {
       e.dataTransfer.effectAllowed = 'move'
       e.dataTransfer.setData('text/plain', String(task.id))
-      startDrag(task.id, e.currentTarget.getBoundingClientRect().height)
 
       const source = e.currentTarget
       const rect = source.getBoundingClientRect()
+
+      // startDrag hides the card. Older Chromium cancels the drag if the card is hidden during dragstart.
+      startDragTimerRef.current = window.setTimeout(() => startDrag(task.id, rect.height))
+
       const clone = source.cloneNode(true) as HTMLElement
       clone.style.position = 'fixed'
       clone.style.top = '-9999px'
@@ -119,6 +123,7 @@ export const Card = memo(function Card({
   )
 
   const handleDragEnd = useCallback(() => {
+    window.clearTimeout(startDragTimerRef.current)
     removeDragImage()
     endDrag()
     onDragEnd?.()
