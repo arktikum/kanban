@@ -16,3 +16,5 @@ export interface ITaskCategory {
   title: string
   color: string // hex color, e.g. '#8b5cf6'
 }
+
+export type ITaskCategoryUpdate = Partial<Omit<ITaskCategory, 'id'>>

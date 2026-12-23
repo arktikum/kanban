@@ -1,0 +1,74 @@
+.header {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+}
+
+.heading {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.count {
+  flex-shrink: 0;
+  white-space: pre;
+  color: var(--kanban-text-secondary);
+}
+
+.titleInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: 0 1px 0 var(--kanban-selection-border);
+  font: inherit;
+  font-weight: 600;
+  color: var(--kanban-text);
+  outline: none;
+}
+
+.removeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  /* Keeps the header height independent of the button. */
+  margin: -4px -4px -4px 8px;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--kanban-text-secondary);
+  cursor: pointer;
+  transition:
+    opacity 0.12s ease,
+    background 0.12s ease,
+    color 0.12s ease;
+}
+
+.removeButton:hover {
+  background: var(--kanban-count-bg);
+  color: var(--kanban-text);
+}
+
+/* Collapsed instead of display: none, so the button stays reachable by keyboard. */
+@media (hover: hover) {
+  :not(:hover) > .header > .removeButton:not(:focus-visible) {
+    width: 0;
+    margin-right: 0;
+    margin-left: 0;
+    opacity: 0;
+  }
+}

@@ -1,3 +1,5 @@
+import type { CategoryId } from '@arktikum/kanban-core'
+
 import { Button, Select } from '@arktikum/components-react'
 import {
   Body,
@@ -55,6 +57,20 @@ export function App() {
     )
   }, [kanban])
 
+  const renameColumn = useCallback(
+    (columnId: CategoryId, title: string) => {
+      kanban.updateColumn(columnId, { title })
+    },
+    [kanban]
+  )
+
+  const removeColumn = useCallback(
+    (columnId: CategoryId) => {
+      kanban.removeColumn(columnId)
+    },
+    [kanban]
+  )
+
   return (
     <Layout>
       <Favicon />
@@ -63,7 +79,10 @@ export function App() {
         <Kanban controller={kanban}>
           <Kanban.Container>
             <Kanban.Sidebar/>
-            <Kanban.Board />
+            <Kanban.Board
+              onColumnRename={renameColumn}
+              onColumnRemove={removeColumn}
+            />
           </Kanban.Container>
         </Kanban>
         <FloatingToolbar>

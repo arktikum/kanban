@@ -23,7 +23,7 @@ export type {
   ITaskUpdate,
 } from './types/index.ts'
 
-export type { CategoryId, ITaskCategory } from './types/index.ts'
+export type { CategoryId, ITaskCategory, ITaskCategoryUpdate } from './types/index.ts'
 
 export type { ITimeRange } from './types/index.ts'
 export { duration } from './types/index.ts'

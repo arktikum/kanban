@@ -103,4 +103,28 @@ describe('KanbanController', () => {
     assert.equal(changes, 1)
     assert.deepEqual([...kanban.selectedTaskIds], ['t1'])
   })
+
+  test('should update a column without losing its tasks or position', () => {
+    kanban.addTask({ id: 't1', name: 'Task 1' }, 'todo')
+
+    let changes = 0
+    kanban.on('columns:changed', () => {
+      changes++
+    })
+
+    const updated = kanban.updateColumn('todo', { title: 'Backlog' })
+
+    assert.deepEqual(updated, { id: 'todo', title: 'Backlog', color: '#8b5cf6' })
+    assert.deepEqual(
+      kanban.getColumns().map((column) => column.title),
+      ['Backlog', 'Done']
+    )
+    assert.equal(kanban.getColumnTasks('todo').length, 1)
+    assert.equal(changes, 1)
+  })
+
+  test('should ignore updates of an unknown column', () => {
+    assert.equal(kanban.updateColumn('missing', { title: 'Nope' }), undefined)
+    assert.equal(kanban.columnCount, 2)
+  })
 })

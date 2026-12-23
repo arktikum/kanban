@@ -1,4 +1,4 @@
-import type { ITaskCategory, TaskId } from '@arktikum/kanban-core'
+import type { CategoryId, ITaskCategory, TaskId } from '@arktikum/kanban-core'
 import type { ReactNode } from 'react'
 
 import { ExpandIcon } from '@arktikum/components-react'
@@ -23,6 +23,10 @@ export interface BoardProps {
    * links and renaming on double click is disabled.
    */
   onTaskNavigation?: (taskId: TaskId) => void
+  /** Called with the new title. When provided, double click on a column title starts an inline rename. */
+  onColumnRename?: (columnId: CategoryId, title: string) => void
+  /** When provided, a remove button is shown on column hover. */
+  onColumnRemove?: (columnId: CategoryId) => void
   renderColumn?: (props: ColumnProps) => ReactNode
 }
 
@@ -32,6 +36,8 @@ export function Board({
   onTaskClick,
   onTaskDoubleClick,
   onTaskNavigation,
+  onColumnRename,
+  onColumnRemove,
   renderColumn,
 }: BoardProps) {
   const { controller, components } = useKanbanContext()
@@ -73,6 +79,8 @@ export function Board({
             onTaskClick,
             onTaskDoubleClick,
             onTaskNavigation,
+            onColumnRename,
+            onColumnRemove,
           }
 
           return renderColumn ? (

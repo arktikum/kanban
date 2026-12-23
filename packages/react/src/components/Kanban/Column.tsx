@@ -1,4 +1,4 @@
-import type { ITaskCategory, Task, TaskId } from '@arktikum/kanban-core'
+import type { CategoryId, ITaskCategory, Task, TaskId } from '@arktikum/kanban-core'
 import type { CSSProperties, ReactNode } from 'react'
 
 import { useCallback, useRef, useState } from 'react'
@@ -10,6 +10,7 @@ import type { CardProps } from './Card.tsx'
 
 import { Card } from './Card.tsx'
 import styles from './Column.module.css'
+import { ColumnHeader } from './ColumnHeader.tsx'
 
 export interface ColumnProps {
   column: ITaskCategory
@@ -18,6 +19,10 @@ export interface ColumnProps {
   onTaskClick?: (taskId: TaskId) => void
   onTaskDoubleClick?: (taskId: TaskId) => void
   onTaskNavigation?: (taskId: TaskId) => void
+  /** Called with the new title. When provided, double click on a column title starts an inline rename. */
+  onColumnRename?: (columnId: CategoryId, title: string) => void
+  /** When provided, a remove button is shown on column hover. */
+  onColumnRemove?: (columnId: CategoryId) => void
   renderCard?: (props: CardProps) => ReactNode
 }
 
@@ -42,6 +47,8 @@ export function Column({
   onTaskClick,
   onTaskDoubleClick,
   onTaskNavigation,
+  onColumnRename,
+  onColumnRemove,
   renderCard,
 }: ColumnProps) {
   const { controller, components } = useKanbanContext()
@@ -167,10 +174,12 @@ export function Column({
         borderColor: column.color
       }}
     >
-      <div className={styles.header}>
-        <span className={styles.title}>{column.title}</span>
-        <span className={styles.count}>{tasks.length}</span>
-      </div>
+      <ColumnHeader
+        column={column}
+        taskCount={tasks.length}
+        onRename={onColumnRename}
+        onRemove={onColumnRemove}
+      />
       <div
         ref={cardsRef}
         className={cardsClassNames.join(' ')}

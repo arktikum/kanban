@@ -78,6 +78,20 @@ card names into links instead; this disables renaming cards on double click.
 <Kanban.Board onTaskNavigation={(taskId) => navigate(`/tasks/${taskId}`)} />
 ```
 
+## Renaming and removing columns
+
+Both are opt-in through `Kanban.Board` props. `onColumnRename` enables inline rename on
+double click on a column title, `onColumnRemove` shows a remove button on column hover.
+
+```tsx
+<Kanban.Board
+  onColumnRename={(columnId, title) => kanban.updateColumn(columnId, { title })}
+  onColumnRemove={(columnId) => kanban.removeColumn(columnId)}
+/>
+```
+
+`removeColumn` moves the tasks of the removed column to the first remaining column.
+
 ## Development
 
 ```bash

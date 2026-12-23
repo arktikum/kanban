@@ -8,6 +8,7 @@
 import type {
   CategoryId,
   ITaskCategory,
+  ITaskCategoryUpdate,
   IKanbanEventMap,
   IKanbanOptions,
   ITaskInput,
@@ -128,6 +129,20 @@ export class KanbanController {
     this._columns = [...this._columns, column]
     this.columnTasks.set(column.id, [])
     this.events.emit('columns:changed', {})
+  }
+
+  updateColumn(columnId: CategoryId, updates: ITaskCategoryUpdate): ITaskCategory | undefined {
+    const existing = this.getColumn(columnId)
+    if (!existing) return undefined
+
+    const updated: ITaskCategory = {
+      ...existing,
+      title: updates.title ?? existing.title,
+      color: updates.color ?? existing.color,
+    }
+    this._columns = this._columns.map((column) => (column.id === columnId ? updated : column))
+    this.events.emit('columns:changed', {})
+    return updated
   }
 
   removeColumn(columnId: CategoryId): void {
