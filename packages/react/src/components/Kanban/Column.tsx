@@ -1,6 +1,7 @@
 import type { CategoryId, ITaskCategory, Task, TaskId } from '@arktikum/kanban-core'
 import type { CSSProperties, ReactNode } from 'react'
 
+import { EmptyPlaceholder } from '@arktikum/components-react'
 import { useCallback, useRef, useState } from 'react'
 
 import { useKanbanContext, useKanbanDragContext } from '@/context/index.ts'
@@ -217,7 +218,7 @@ export function Column({
             </div>
           )
         })}
-        {tasks.length === 0 && <div className={styles.empty}>Drop tasks here</div>}
+        {tasks.length === 0 && <EmptyPlaceholder className={styles.empty}>Drop tasks here</EmptyPlaceholder>}
       </div>
     </div>
   )

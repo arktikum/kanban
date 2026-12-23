@@ -2,7 +2,7 @@ import type { DropIndicator } from '@arktikum/components-react'
 import type { TaskId } from '@arktikum/kanban-core'
 import type { ReactNode } from 'react'
 
-import { CollapseIcon, List, ListItem } from '@arktikum/components-react'
+import { CollapseIcon, EmptyPlaceholder, List, ListItem } from '@arktikum/components-react'
 import { UNASSIGNED_CATEGORY_ID } from '@arktikum/kanban-core'
 import { useCallback, useEffect, useState } from 'react'
 
@@ -18,6 +18,8 @@ export interface SidebarProps {
   variant?: 'island' | 'default'
   title?: string
   headerActions?: ReactNode
+  /** Shown when there are no unassigned tasks. */
+  emptyPlaceholder?: ReactNode
   collapseIcon?: ReactNode
   minWidth?: number
   maxWidth?: number
@@ -32,6 +34,7 @@ export function Sidebar({
   title = 'Tasks',
   variant,
   headerActions,
+  emptyPlaceholder = <EmptyPlaceholder>No tasks</EmptyPlaceholder>,
   collapseIcon,
   minWidth = 160,
   maxWidth = 600,
@@ -124,6 +127,7 @@ export function Sidebar({
       getItemId={(task) => task.id}
       title={title}
       headerActions={headerActions}
+      emptyPlaceholder={emptyPlaceholder}
       collapsible={sidebarCollapse?.collapsible === true}
       collapsed={false}
       onCollapse={sidebarCollapse?.collapse}

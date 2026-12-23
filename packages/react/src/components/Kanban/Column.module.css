@@ -3,7 +3,7 @@
   flex-direction: column;
   flex: 0 0 var(--kanban-column-width);
   background: var(--kanban-column-bg);
-  border-top: 4px solid var(--kanban-border);
+  border-top: 6px solid var(--kanban-border);
   border-radius: var(--kanban-radius);
 }
 
@@ -15,17 +15,13 @@
 .cards {
   display: flex;
   flex-direction: column;
+  flex: 1 0 auto;
   gap: var(--kanban-card-gap);
   padding: var(--kanban-card-gap);
 }
 
 .empty {
-  padding: 20px 12px;
-  border: 1px dashed var(--kanban-border);
-  border-radius: var(--kanban-radius);
-  color: var(--kanban-text-secondary);
-  font-size: 12px;
-  text-align: center;
+  flex: 1;
 }
 
 .cardWrapper {
