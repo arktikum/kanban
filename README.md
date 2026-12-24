@@ -1,26 +1,40 @@
 <div align="center">
 
-# Arktikum Kanban
+<h1><img src="assets/logo.svg" width="40" height="40" align="absmiddle" alt=""> Arktikum Kanban</h1>
 
-**Headless, zero-dependency Kanban board engine with a composable React UI.**
+### Just the board.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-6366f1?style=flat-square)](./LICENSE)
+Drag and drop, inline editing, light and dark themes.<br>
+Ready to use in React, or headless for everything else.
+
+**No third-party dependencies · TypeScript · MIT**
+
+**[Live demo](https://arktikum.github.io/kanban/)** · [Quick start](#quick-start) · [Make it yours](#make-it-yours) · [Report a bug](https://github.com/arktikum/kanban/issues)
+
+<img src="assets/kanban.png" width="100%" alt="Arktikum Kanban board in the dark theme with To Do, In Progress and Done columns">
 
 </div>
 
+## Just the board
+
+You need a board in your app, not a project management suite. Arktikum Kanban gives you the board and leaves the rest to you: your data, your backend, your design.
+
+🪶 **Light.** 9 KB of JavaScript, gzipped, for the engine and the React UI together. React itself is not included.
+
+🎨 **Yours to restyle.** Change the colors with CSS variables, or replace the cards, columns and sidebar with your own components.
+
+🧠 **Works without React.** The engine knows nothing about the DOM. Use it with Vue, Svelte or plain JavaScript.
+
+📅 **Ready for a timeline.** Tasks have dates and progress, like in [Arktikum Gantt](https://github.com/arktikum/gantt), so one project can have both views.
+
+It runs in a real product: the Kanban view of [Arktikum for Obsidian](https://github.com/arktikum/arktikum).
+
 ---
-
-## Packages
-
-| Package                                      | Description                             |
-| -------------------------------------------- | --------------------------------------- |
-| [`@arktikum/kanban-core`](./packages/core)   | Headless engine — no DOM, no framework. |
-| [`@arktikum/kanban-react`](./packages/react) | Composable, themeable React components. |
 
 ## Quick start
 
 ```bash
-pnpm add @arktikum/kanban-core @arktikum/kanban-react
+npm install @arktikum/kanban-core @arktikum/kanban-react @arktikum/components-react
 ```
 
 ```tsx
@@ -30,13 +44,13 @@ import '@arktikum/kanban-react/styles.css'
 
 const kanban = createKanban()
 
-kanban.addTask({ id: 't1', name: 'Design' }, 'todo')
+kanban.addTask({ id: 'design', name: 'Design the homepage' }, 'todo')
+kanban.addTask({ id: 'copy', name: 'Write the copy', progress: 60 }, 'in-progress')
 
 export function App() {
   return (
     <Kanban controller={kanban}>
       <Kanban.Container>
-        <Kanban.Sidebar />
         <Kanban.Board />
       </Kanban.Container>
     </Kanban>
@@ -44,44 +58,44 @@ export function App() {
 }
 ```
 
-The board ships with `To Do`, `In Progress`, and `Done` columns by default. Provide your
-own columns via `createKanban({ columns })`. Tasks without a category are kept in an
-unassigned-task sidebar on the left; drag them into a column to assign them. Omit
-`<Kanban.Sidebar />` to hide the sidebar.
+You get three columns: To Do, In Progress and Done. Use strings for task ids.
 
-## Composable and themeable
+### Save changes
 
-```tsx
-<Kanban
-  controller={kanban}
-  components={{ Column: MyColumn }}
->
-  <Kanban.Container>
-    <Kanban.Sidebar />
-    <Kanban.Board />
-  </Kanban.Container>
-</Kanban>
+Listen to events and send them to your backend:
+
+```ts
+kanban.on('tasks:moved', ({ taskId, columnId, index }) => {
+  saveTask(taskId, { columnId, index })
+})
 ```
 
-Every section (`Container`, `Board`, `Column`, `Card`, `Sidebar`) can be replaced through `components`, and
-`Board`/`Column` additionally accept `renderColumn`/`renderCard` render props for
-per-item customization. Colors and spacing are driven by CSS variables defined on the
-`.evk-kanban` scope; override them in your own stylesheet or use the bundled dark theme
-by setting `data-theme="dark"` on an ancestor.
+## Make it yours
 
-## Task navigation
+**Columns.** Pass your own:
 
-Double-clicking a card renames the task. Pass `onTaskNavigation` to `Kanban.Board` to turn
-card names into links instead; this disables renaming cards on double click.
-
-```tsx
-<Kanban.Board onTaskNavigation={(taskId) => navigate(`/tasks/${taskId}`)} />
+```ts
+const kanban = createKanban({
+  columns: [
+    { id: 'ideas', title: 'Ideas', color: '#8b5cf6' },
+    { id: 'shipped', title: 'Shipped', color: '#10b981' },
+  ],
+})
 ```
 
-## Renaming and removing columns
+**Theme.** Set `data-theme="dark"` on any parent element, or override the variables:
 
-Both are opt-in through `Kanban.Board` props. `onColumnRename` enables inline rename on
-double click on a column title, `onColumnRemove` shows a remove button on column hover.
+```css
+.evk-kanban {
+  --kanban-column-width: 320px;
+  --kanban-radius: 12px;
+}
+```
+
+<details>
+<summary><b>Rename and remove columns</b></summary>
+
+Both are off until you pass a handler. A double click on the title starts renaming, and the remove button appears on hover.
 
 ```tsx
 <Kanban.Board
@@ -90,7 +104,59 @@ double click on a column title, `onColumnRemove` shows a remove button on column
 />
 ```
 
-`removeColumn` moves the tasks of the removed column to the first remaining column.
+`removeColumn` moves the tasks to the first remaining column.
+
+</details>
+
+<details>
+<summary><b>Open a task on click</b></summary>
+
+With `onTaskNavigation`, card names become links. This turns off renaming cards by double click.
+
+```tsx
+<Kanban.Board onTaskNavigation={(taskId) => navigate(`/tasks/${taskId}`)} />
+```
+
+</details>
+
+<details>
+<summary><b>Sidebar for unassigned tasks</b></summary>
+
+Add a column with the id `UNASSIGNED_CATEGORY_ID`. The board hides it, and the sidebar shows its tasks.
+
+```tsx
+import { createKanban, DEFAULT_KANBAN_COLUMNS, UNASSIGNED_CATEGORY_ID } from '@arktikum/kanban-core'
+
+const kanban = createKanban({
+  columns: [...DEFAULT_KANBAN_COLUMNS, { id: UNASSIGNED_CATEGORY_ID, title: 'Unassigned', color: '#64748b' }],
+})
+
+kanban.addTask({ id: 'video', name: 'Record a video' }, UNASSIGNED_CATEGORY_ID)
+```
+
+Then put `<Kanban.Sidebar />` before `<Kanban.Board />`.
+
+</details>
+
+<details>
+<summary><b>Your own components</b></summary>
+
+Replace `Container`, `Board`, `Column`, `Card` or `Sidebar`:
+
+```tsx
+<Kanban controller={kanban} components={{ Card: MyCard }}>
+```
+
+The built-in card starts the drag itself. In your own card, call `startDrag` and `endDrag` from `useKanbanDragContext()`, and put the task id into `dataTransfer` as `text/plain`.
+
+</details>
+
+## Packages
+
+| Package | What it is |
+|---|---|
+| [`@arktikum/kanban-core`](packages/core) | The headless engine: tasks, columns, order, selection and events |
+| [`@arktikum/kanban-react`](packages/react) | The React components |
 
 ## Development
 
@@ -98,6 +164,9 @@ double click on a column title, `onColumnRemove` shows a remove button on column
 pnpm install
 pnpm build
 pnpm test
-pnpm lint
 pnpm dev
 ```
+
+## License
+
+[MIT](LICENSE)
