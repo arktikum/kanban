@@ -30,7 +30,7 @@ export type { ITag, TagId } from './types/index.ts'
 export type { ITimeRange } from './types/index.ts'
 export { duration } from './types/index.ts'
 
-export type { IKanbanEventMap, Unsubscribe, IEventEmitter } from './types/index.ts'
+export type { IKanbanEventMap, IRemovedTask, ITaskPosition, Unsubscribe, IEventEmitter } from './types/index.ts'
 
 export type { IKanbanOptions } from './types/index.ts'
 export { DEFAULT_KANBAN_COLUMNS, UNASSIGNED_CATEGORY_ID } from './types/index.ts'

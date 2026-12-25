@@ -11,8 +11,10 @@ import type {
   ITaskCategoryUpdate,
   IKanbanEventMap,
   IKanbanOptions,
+  IRemovedTask,
   ITag,
   ITaskInput,
+  ITaskPosition,
   ITaskUpdate,
   TagId,
   Task,
@@ -237,14 +239,14 @@ export class KanbanController {
   }
 
   removeTasks(ids: readonly TaskId[]): readonly TaskId[] {
-    const removed: TaskId[] = []
-    for (const id of ids) {
-      if (this.tasks.delete(id)) {
-        removed.push(id)
-      }
-    }
+    const removed: IRemovedTask[] = []
+    for (const taskId of ids) {
+      const task = this.tasks.get(taskId)
+      if (!task) continue
 
-    for (const taskId of removed) {
+      removed.push({ task, from: this.getPosition(taskId) })
+      this.tasks.delete(taskId)
+
       const columnId = this.taskColumn.get(taskId)
       if (columnId !== undefined) {
         const columnTaskIds = this.columnTasks.get(columnId)
@@ -262,13 +264,14 @@ export class KanbanController {
       }
     }
 
+    const taskIds = removed.map(({ task }) => task.id)
     if (removed.length > 0) {
-      this.events.emit('tasks:removed', { taskIds: removed })
+      this.events.emit('tasks:removed', { taskIds, removed })
       this.events.emit('columns:changed', {})
       this.events.emit('selection:changed', {})
     }
 
-    return removed
+    return taskIds
   }
 
   moveTask(taskId: TaskId, columnId: CategoryId, beforeId: TaskId | null = null): boolean {
@@ -280,9 +283,10 @@ export class KanbanController {
       return false
     }
 
-    const position = this.assignToColumn(taskId, columnId, beforeId)
+    const from = this.getPosition(taskId)
+    const index = this.assignToColumn(taskId, columnId, beforeId)
 
-    this.events.emit('tasks:moved', { taskId, columnId, beforeId, index: position })
+    this.events.emit('tasks:moved', { taskId, columnId, beforeId, index, from })
     this.events.emit('columns:changed', {})
     return true
   }
@@ -463,6 +467,13 @@ export class KanbanController {
       return columnId
     }
     return this._columns[0]?.id ?? null
+  }
+
+  private getPosition(taskId: TaskId): ITaskPosition {
+    const columnId = this.taskColumn.get(taskId) ?? null
+    const columnTaskIds = columnId !== null ? (this.columnTasks.get(columnId) ?? []) : []
+    const index = columnTaskIds.indexOf(taskId)
+    return { columnId, beforeId: columnTaskIds[index + 1] ?? null, index }
   }
 
   private assignToColumn(taskId: TaskId, columnId: CategoryId | null, beforeId: TaskId | null): number {

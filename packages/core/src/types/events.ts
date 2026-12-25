@@ -2,6 +2,20 @@ import type { CategoryId } from './category.ts'
 import type { Task, TaskId } from './task.ts'
 
 /**
+ * Place of a task on the board. `beforeId` is the task right after it, `null` when it is the last one.
+ */
+export interface ITaskPosition {
+  readonly columnId: CategoryId | null
+  readonly beforeId: TaskId | null
+  readonly index: number
+}
+
+export interface IRemovedTask {
+  readonly task: Task
+  readonly from: ITaskPosition
+}
+
+/**
  * Event payload map - maps event types to their payloads
  */
 export interface IKanbanEventMap {
@@ -16,12 +30,15 @@ export interface IKanbanEventMap {
   }
   'tasks:removed': {
     readonly taskIds: readonly TaskId[]
+    /**
+     * In removal order. Each position is taken right before that task was removed,
+     * so restoring in reverse order brings back the original order.
+     */
+    readonly removed: readonly IRemovedTask[]
   }
-  'tasks:moved': {
+  'tasks:moved': ITaskPosition & {
     readonly taskId: TaskId
-    readonly columnId: CategoryId | null
-    readonly beforeId: TaskId | null
-    readonly index: number
+    readonly from: ITaskPosition
   }
   'columns:changed': {}
   'selection:changed': {}

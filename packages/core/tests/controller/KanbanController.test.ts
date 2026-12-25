@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { beforeEach, describe, test } from 'vitest'
 
+import type { IKanbanEventMap } from '@/types/index.ts'
+
 import { KanbanController } from '@/controller/index.ts'
 
 describe('KanbanController', () => {
@@ -154,5 +156,57 @@ describe('KanbanController', () => {
     assert.deepEqual(kanban.updateTask('t1', { name: 'Renamed' })?.tags, ['bug'])
     assert.deepEqual(kanban.updateTask('t1', { tags: ['design'] })?.tags, ['design'])
     assert.deepEqual(kanban.updateTask('t1', { tags: [] })?.tags, [])
+  })
+
+  test('should report the previous position of a moved task', () => {
+    kanban.addTasks([
+      { id: 't1', name: 'Task 1' },
+      { id: 't2', name: 'Task 2' },
+      { id: 't3', name: 'Task 3' },
+    ])
+    const moves: IKanbanEventMap['tasks:moved'][] = []
+    kanban.on('tasks:moved', (payload) => moves.push(payload))
+
+    kanban.moveTask('t2', 'done')
+    kanban.moveTask('t3', 'todo', 't1')
+
+    assert.deepEqual(moves, [
+      {
+        taskId: 't2',
+        columnId: 'done',
+        beforeId: null,
+        index: 0,
+        from: { columnId: 'todo', beforeId: 't3', index: 1 },
+      },
+      {
+        taskId: 't3',
+        columnId: 'todo',
+        beforeId: 't1',
+        index: 0,
+        from: { columnId: 'todo', beforeId: null, index: 1 },
+      },
+    ])
+  })
+
+  test('should report enough about removed tasks to restore them in reverse order', () => {
+    kanban.addTasks([
+      { id: 't1', name: 'Task 1' },
+      { id: 't2', name: 'Task 2' },
+      { id: 't3', name: 'Task 3' },
+    ])
+    const tasks = [kanban.getTask('t1'), kanban.getTask('t2')]
+    const events: IKanbanEventMap['tasks:removed'][] = []
+    kanban.on('tasks:removed', (payload) => events.push(payload))
+
+    assert.deepEqual(kanban.removeTasks(['t1', 'missing', 't2']), ['t1', 't2'])
+    assert.deepEqual(events, [
+      {
+        taskIds: ['t1', 't2'],
+        removed: [
+          { task: tasks[0], from: { columnId: 'todo', beforeId: 't2', index: 0 } },
+          { task: tasks[1], from: { columnId: 'todo', beforeId: 't3', index: 0 } },
+        ],
+      },
+    ])
   })
 })

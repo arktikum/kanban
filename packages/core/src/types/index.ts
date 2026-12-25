@@ -23,4 +23,4 @@ export type { ITag, TagId } from './tag.ts'
 export type { IKanbanOptions } from './options.ts'
 export { DEFAULT_KANBAN_COLUMNS } from './options.ts'
 
-export type { IEventEmitter, IKanbanEventMap, Unsubscribe } from './events.ts'
+export type { IEventEmitter, IKanbanEventMap, IRemovedTask, ITaskPosition, Unsubscribe } from './events.ts'
