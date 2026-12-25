@@ -1,6 +1,6 @@
 {
   "name": "@arktikum/kanban-core",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Core engine for Kanban boards — a headless, framework-agnostic task board library.",
   "keywords": [
     "kanban",

@@ -27,6 +27,7 @@ export interface SidebarProps {
   width?: number
   onTaskClick?: (taskId: TaskId) => void
   onTaskDoubleClick?: (taskId: TaskId) => void
+  onTaskNavigation?: (taskId: TaskId) => void
 }
 
 export function Sidebar({
@@ -42,6 +43,7 @@ export function Sidebar({
   width,
   onTaskClick,
   onTaskDoubleClick,
+  onTaskNavigation,
 }: SidebarProps) {
   const controller = useKanban()
   const tasks = useColumnTasks(UNASSIGNED_CATEGORY_ID)
@@ -140,7 +142,7 @@ export function Sidebar({
       renderItem={(task, _index, meta) => (
         <div
           onDoubleClick={() => {
-            startEditing(task.id)
+            if (!onTaskNavigation) startEditing(task.id)
             onTaskDoubleClick?.(task.id)
           }}
         >
@@ -162,6 +164,13 @@ export function Sidebar({
               selectTask(taskId, event.ctrlKey || event.metaKey)
               onTaskClick?.(taskId)
             }}
+            onNavigate={
+              onTaskNavigation &&
+              ((taskId, event) => {
+                event.stopPropagation()
+                onTaskNavigation(taskId)
+              })
+            }
             onToggleCollapse={() => undefined}
             onCommitEdit={(taskId, name) => commitEdit(taskId, name)}
             onCancelEdit={(taskId) => {

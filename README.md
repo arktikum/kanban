@@ -124,7 +124,7 @@ Both are off until you pass a handler. A double click on the title starts renami
 <details>
 <summary><b>Open a task on click</b></summary>
 
-With `onTaskNavigation`, card names become links. This turns off renaming cards by double click.
+With `onTaskNavigation`, task names become links. This turns off renaming tasks by double click. `Kanban.Sidebar` accepts it too.
 
 ```tsx
 <Kanban.Board onTaskNavigation={(taskId) => navigate(`/tasks/${taskId}`)} />
