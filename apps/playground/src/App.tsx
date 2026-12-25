@@ -82,7 +82,7 @@ export function App() {
       <Body>
         <Kanban controller={kanban}>
           <Kanban.Container>
-            <Kanban.Sidebar/>
+            <Kanban.Sidebar />
             <Kanban.Board
               onColumnRename={renameColumn}
               onColumnRemove={removeColumn}
@@ -102,8 +102,8 @@ export function App() {
               </Select>
             </FloatingToolbarField>
             <FloatingToolbarDivider />
-            <Button onClick={history.back}>Undo</Button>
-            <Button onClick={history.forward}>Redo</Button>
+            <Button onClick={() => history.back()}>Undo</Button>
+            <Button onClick={() => history.forward()}>Redo</Button>
             <Button onClick={addTask}>Add task</Button>
             <Button onClick={toggleTheme}>{theme === 'light' ? 'Dark' : 'Light'}</Button>
           </FloatingToolbarSection>

@@ -1,8 +1,7 @@
 import type { KanbanController } from '@/controller/index.ts'
 import type { IHistory, IHistoryAction, IWritableHistory } from '@/history/history.ts'
-import type { IKanbanEventMap, ITaskInput, ITaskPosition, Task, TaskId } from '@/types/index.ts'
-
 import { createHistory } from '@/history/history.ts'
+import type { IKanbanEventMap, ITaskInput, ITaskPosition, Task, TaskId } from '@/types/index.ts'
 
 export interface IBoundHistory extends IHistory {
   dispose(): void
@@ -12,71 +11,71 @@ export function bindHistory(controller: KanbanController): IBoundHistory {
   return bindToHistory(controller, createHistory())
 }
 
-export function bindToHistory(controller: KanbanController, history: IWritableHistory): IBoundHistory {
+export function bindToHistory(
+  controller: KanbanController,
+  history: IWritableHistory<KanbanController>
+): IBoundHistory {
   const unsubscribes = [
     controller.on('tasks:added', ({ tasks }) => {
-      if (tasks.length > 0) history.push(addAction(controller, tasks))
+      if (tasks.length > 0) history.push(addAction(tasks))
     }),
-    controller.on('tasks:removed', (payload) => history.push(removeAction(controller, payload))),
+    controller.on('tasks:removed', (payload) => history.push(removeAction(payload))),
     controller.on('tasks:moved', (payload) => {
       const { columnId, index, from } = payload
       const isSamePlace = columnId === from.columnId && index === from.index
-      if (!isSamePlace) history.push(moveAction(controller, payload))
+      if (!isSamePlace) history.push(moveAction(payload))
     }),
     controller.on('tasks:hydrated', () => history.clear()),
   ]
 
   return {
-    back: history.back,
-    forward: history.forward,
+    back: () => history.back(controller),
+    forward: () => history.forward(controller),
     dispose: () => unsubscribes.forEach((unsubscribe) => unsubscribe()),
   }
 }
 
-function addAction(controller: KanbanController, added: readonly Task[]): IHistoryAction {
+function addAction(added: readonly Task[]): IHistoryAction<KanbanController> {
   const taskIds = added.map((task) => task.id)
   let tasks = added
 
   return {
     kind: 'add',
-    undo: () => {
+    undo: (controller: KanbanController) => {
       // Edits are not recorded, so redo has to bring back the latest version of each task.
       tasks = tasks.map((task) => controller.getTask(task.id) ?? task)
       controller.removeTasks(taskIds)
     },
-    redo: () => tasks.forEach((task) => controller.addTask(toInput(task), task.categoryId)),
+    redo: (controller: KanbanController) => tasks.forEach((task) => controller.addTask(toInput(task), task.categoryId)),
   }
 }
 
-function removeAction(
-  controller: KanbanController,
-  { taskIds, removed: initiallyRemoved }: IKanbanEventMap['tasks:removed']
-): IHistoryAction {
+function removeAction({
+  taskIds,
+  removed: initiallyRemoved,
+}: IKanbanEventMap['tasks:removed']): IHistoryAction<KanbanController> {
   let removed = initiallyRemoved
 
   return {
     kind: 'remove',
-    undo: () => {
+    undo: (controller: KanbanController) => {
       for (const { task, from } of removed.toReversed()) {
         controller.addTask(toInput(task), from.columnId ?? undefined)
         if (from.beforeId !== null) moveTo(controller, task.id, from)
       }
     },
-    redo: () => {
+    redo: (controller: KanbanController) => {
       removed = removed.map(({ task, from }) => ({ task: controller.getTask(task.id) ?? task, from }))
       controller.removeTasks(taskIds)
     },
   }
 }
 
-function moveAction(
-  controller: KanbanController,
-  { taskId, from, ...to }: IKanbanEventMap['tasks:moved']
-): IHistoryAction {
+function moveAction({ taskId, from, ...to }: IKanbanEventMap['tasks:moved']): IHistoryAction<KanbanController> {
   return {
     kind: 'move',
-    undo: () => moveTo(controller, taskId, from),
-    redo: () => moveTo(controller, taskId, to),
+    undo: (controller: KanbanController) => moveTo(controller, taskId, from),
+    redo: (controller: KanbanController) => moveTo(controller, taskId, to),
   }
 }
 
