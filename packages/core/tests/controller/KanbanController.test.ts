@@ -127,4 +127,32 @@ describe('KanbanController', () => {
     assert.equal(kanban.updateColumn('missing', { title: 'Nope' }), undefined)
     assert.equal(kanban.columnCount, 2)
   })
+
+  test('should expose board tags', () => {
+    const tags = [
+      { id: 'bug', color: '#ef4444' },
+      { id: 'design', color: '#ec4899' },
+    ]
+    const tagged = new KanbanController({ tags })
+
+    assert.deepEqual(tagged.getTags(), tags)
+    assert.deepEqual(tagged.getTag('design'), tags[1])
+    assert.equal(tagged.getTag('missing'), undefined)
+    assert.deepEqual(kanban.getTags(), [])
+  })
+
+  test('should store tags for every task type', () => {
+    for (const type of ['task', 'summary', 'milestone'] as const) {
+      const task = kanban.addTask({ name: type, type, tags: ['bug'] })
+      assert.deepEqual(task.tags, ['bug'])
+    }
+  })
+
+  test('should update, keep and clear task tags', () => {
+    kanban.addTask({ id: 't1', name: 'Task 1', tags: ['bug'] })
+
+    assert.deepEqual(kanban.updateTask('t1', { name: 'Renamed' })?.tags, ['bug'])
+    assert.deepEqual(kanban.updateTask('t1', { tags: ['design'] })?.tags, ['design'])
+    assert.deepEqual(kanban.updateTask('t1', { tags: [] })?.tags, [])
+  })
 })

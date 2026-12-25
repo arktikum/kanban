@@ -15,7 +15,7 @@ import { createKanban } from '@arktikum/kanban-core'
 import { Kanban } from '@arktikum/kanban-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { generateMockTasks, MOCK_CATEGORIES } from './data/mockData.ts'
+import { generateMockTasks, MOCK_CATEGORIES, MOCK_TAGS } from './data/mockData.ts'
 
 import '@arktikum/components-react/styles.css'
 import '@arktikum/components-site/styles.css'
@@ -30,7 +30,7 @@ export function App() {
   }, [theme])
 
   const kanban = useMemo(() => {
-    const kanban = createKanban({ columns: MOCK_CATEGORIES })
+    const kanban = createKanban({ columns: MOCK_CATEGORIES, tags: MOCK_TAGS })
 
     for (const { input, columnId } of generateMockTasks(sampleSize)) {
       kanban.addTask(input, columnId)

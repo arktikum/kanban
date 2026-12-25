@@ -11,8 +11,10 @@ import type {
   ITaskCategoryUpdate,
   IKanbanEventMap,
   IKanbanOptions,
+  ITag,
   ITaskInput,
   ITaskUpdate,
+  TagId,
   Task,
   TaskId,
   TaskType,
@@ -60,6 +62,8 @@ export class KanbanController {
   private readonly tasks = new Map<TaskId, Task>()
   private idCounter = 0
 
+  private readonly tags: ReadonlyMap<TagId, ITag>
+
   private _columns: ITaskCategory[] = []
   private readonly columnTasks = new Map<CategoryId, TaskId[]>()
   private readonly taskColumn = new Map<TaskId, CategoryId>()
@@ -69,6 +73,8 @@ export class KanbanController {
 
   constructor(options: Partial<IKanbanOptions> = {}) {
     this.events = new EventEmitter()
+
+    this.tags = new Map(options.tags?.map((tag) => [tag.id, tag]))
 
     const columns = options.columns ?? DEFAULT_KANBAN_COLUMNS
     this._columns = [...columns]
@@ -119,6 +125,14 @@ export class KanbanController {
 
   getTask(taskId: TaskId): Task | undefined {
     return this.tasks.get(taskId)
+  }
+
+  getTags(): readonly ITag[] {
+    return [...this.tags.values()]
+  }
+
+  getTag(tagId: TagId): ITag | undefined {
+    return this.tags.get(tagId)
   }
 
   addColumn(column: ITaskCategory): void {
@@ -359,6 +373,7 @@ export class KanbanController {
           date: toDate(input.startDate, now),
           parentId: input.parentId ?? null,
           categoryId: categoryId ?? undefined,
+          tags: input.tags,
         }
 
       case 'summary':
@@ -368,6 +383,7 @@ export class KanbanController {
           name: input.name,
           parentId: input.parentId ?? null,
           categoryId: categoryId ?? undefined,
+          tags: input.tags,
         }
 
       case 'task': {
@@ -385,13 +401,14 @@ export class KanbanController {
           finished: input.finished ?? false,
           parentId: input.parentId ?? null,
           categoryId: categoryId ?? undefined,
+          tags: input.tags,
         }
       }
     }
   }
 
   private applyUpdates(task: Task, updates: ITaskUpdate): Task {
-    const { name, startDate, endDate, duration, progress, finished, categoryId } = updates
+    const { name, startDate, endDate, duration, progress, finished, categoryId, tags } = updates
 
     switch (task.type) {
       case 'milestone': {
@@ -400,6 +417,7 @@ export class KanbanController {
           name: name ?? task.name,
           date: startDate !== undefined ? toDate(startDate, task.date) : task.date,
           categoryId: categoryId !== undefined ? categoryId ?? undefined : task.categoryId,
+          tags: tags ?? task.tags,
         }
       }
 
@@ -408,6 +426,7 @@ export class KanbanController {
           ...task,
           name: name ?? task.name,
           categoryId: categoryId !== undefined ? categoryId ?? undefined : task.categoryId,
+          tags: tags ?? task.tags,
         }
       }
 
@@ -433,6 +452,7 @@ export class KanbanController {
           progress: progress !== undefined ? clampProgress(progress) : task.progress,
           finished: finished !== undefined ? finished : task.finished,
           categoryId: categoryId !== undefined ? categoryId ?? undefined : task.categoryId,
+          tags: tags ?? task.tags,
         }
       }
     }

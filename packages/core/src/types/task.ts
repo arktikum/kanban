@@ -4,6 +4,7 @@
  */
 
 import type { CategoryId } from './category.ts'
+import type { TagId } from './tag.ts'
 
 /**
  * Unique identifier for tasks
@@ -17,6 +18,7 @@ export interface ITaskBase {
   readonly id: TaskId
   name: string
   categoryId?: CategoryId
+  tags?: readonly TagId[]
 }
 
 /**
@@ -76,6 +78,7 @@ export interface ITaskInput {
   progress?: number
   finished?: boolean
   parentId?: TaskId | null
+  tags?: readonly TagId[]
 }
 
 export interface ITaskInitial extends ITaskInput {
@@ -91,4 +94,5 @@ export type ITaskUpdate = {
   progress?: number
   finished?: boolean
   categoryId?: CategoryId | null
+  tags?: readonly TagId[]
 }

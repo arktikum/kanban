@@ -1,4 +1,4 @@
-import type { CategoryId, ITaskCategory, ITaskInput } from '@arktikum/kanban-core'
+import type { CategoryId, ITag, ITaskCategory, ITaskInput, TagId } from '@arktikum/kanban-core'
 
 import { UNASSIGNED_CATEGORY_ID } from '@arktikum/kanban-core'
 
@@ -9,6 +9,13 @@ export const MOCK_CATEGORIES: ITaskCategory[] = [
   { id: UNASSIGNED_CATEGORY_ID, title: 'Unassigned', color: '#64748b' },
 ]
 
+export const MOCK_TAGS: ITag[] = [
+  { id: 'Feature', color: '#3b82f6' },
+  { id: 'Bug', color: '#ef4444' },
+  { id: 'Design system', color: '#ec4899' },
+  { id: 'User research', color: '#f59e0b' },
+]
+
 const SCROLLABLE_COLUMN_ID: CategoryId = 'todo'
 const OTHER_COLUMN_IDS: CategoryId[] = ['in-progress', 'done']
 const SCROLLABLE_COLUMN_TASK_COUNT = 25
@@ -16,6 +23,8 @@ const LONG_TASK_EVERY = 4
 const PROGRESS_PROBABILITY = 0.35 // ~35% of tasks get a progress value
 const UNASSIGNED_TASK_EVERY = 20 // ~35% of generated tasks stay unassigned (7 out of 20)
 const UNASSIGNED_TASK_COUNT = 7
+// Tags per task, repeated over the task list: 50% get 1-2 tags, 10% get 3-4, the rest none
+const TAG_COUNTS = [1, 0, 2, 3, 0, 1, 0, 2, 1, 0, 0, 2, 4, 0, 1, 1, 0, 2, 0, 1]
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
 
@@ -57,6 +66,12 @@ function getProgress(index: number): number {
   return (index * 7) % 101
 }
 
+function getTags(index: number): TagId[] | undefined {
+  const count = TAG_COUNTS[index % TAG_COUNTS.length]!
+  if (count === 0) return undefined
+  return Array.from({ length: count }, (_, offset) => MOCK_TAGS[(index + offset) % MOCK_TAGS.length]!.id)
+}
+
 export interface MockTask {
   input: ITaskInput
   columnId: CategoryId
@@ -75,6 +90,7 @@ export function generateMockTasks(size: number): MockTask[] {
         startDate,
         endDate: new Date(startDate.getTime() + DAY),
         progress: getProgress(index),
+        tags: getTags(index),
       },
       columnId,
     })

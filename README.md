@@ -83,6 +83,19 @@ const kanban = createKanban({
 })
 ```
 
+**Tags.** Define them on the board and reference them by id. A card shows the first two, then `+2 more`:
+
+```ts
+const kanban = createKanban({
+  tags: [
+    { id: 'Bug', color: '#ef4444' },
+    { id: 'Design', color: '#ec4899' },
+  ],
+})
+
+kanban.addTask({ id: 'login', name: 'Fix the login form', tags: ['Bug', 'Design'] })
+```
+
 **Theme.** Set `data-theme="dark"` on any parent element, or override the variables:
 
 ```css

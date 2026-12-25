@@ -5,6 +5,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { useKanbanDragContext } from '@/context/index.ts'
 
 import styles from './Card.module.css'
+import { CardTags } from './CardTags.tsx'
 
 const MONTH_NAMES = [
   'Jan',
@@ -185,6 +186,8 @@ export const Card = memo(function Card({
       ) : (
         <span className={styles.name}>{task.name}</span>
       )}
+
+      {task.tags && <CardTags tagIds={task.tags} />}
 
       {task.type === 'task' && (
         <div className={styles.footer}>

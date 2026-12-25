@@ -1,7 +1,9 @@
 import type { ITaskCategory } from './category.ts'
+import type { ITag } from './tag.ts'
 
 export interface IKanbanOptions {
   readonly columns?: readonly ITaskCategory[]
+  readonly tags?: readonly ITag[]
 }
 
 export const DEFAULT_KANBAN_COLUMNS: readonly ITaskCategory[] = [

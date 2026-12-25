@@ -25,6 +25,8 @@ export type {
 
 export type { CategoryId, ITaskCategory, ITaskCategoryUpdate } from './types/index.ts'
 
+export type { ITag, TagId } from './types/index.ts'
+
 export type { ITimeRange } from './types/index.ts'
 export { duration } from './types/index.ts'
 

@@ -18,6 +18,8 @@ export { duration } from './time.ts'
 export type { CategoryId, ITaskCategory, ITaskCategoryUpdate } from './category.ts'
 export { UNASSIGNED_CATEGORY_ID } from './category.ts'
 
+export type { ITag, TagId } from './tag.ts'
+
 export type { IKanbanOptions } from './options.ts'
 export { DEFAULT_KANBAN_COLUMNS } from './options.ts'
 
