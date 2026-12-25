@@ -171,9 +171,6 @@ export function Column({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      style={{
-        borderColor: column.color
-      }}
     >
       <ColumnHeader
         column={column}

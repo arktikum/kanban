@@ -1,15 +1,15 @@
 .column {
+  --column-current-bg: var(--kanban-column-bg);
+
   display: flex;
   flex-direction: column;
   flex: 0 0 var(--kanban-column-width);
-  background: var(--kanban-column-bg);
-  border-top: 6px solid var(--kanban-border);
+  background: var(--column-current-bg);
   border-radius: var(--kanban-radius);
 }
 
 .column.dragOver {
-  border-color: var(--kanban-selection-border);
-  background: var(--kanban-column-drag-over-bg);
+  --column-current-bg: var(--kanban-column-drag-over-bg);
 }
 
 .cards {
@@ -17,7 +17,7 @@
   flex-direction: column;
   flex: 1 0 auto;
   gap: var(--kanban-card-gap);
-  padding: var(--kanban-card-gap);
+  padding: calc(var(--kanban-card-gap) / 2) var(--kanban-card-gap) var(--kanban-card-gap);
 }
 
 .empty {

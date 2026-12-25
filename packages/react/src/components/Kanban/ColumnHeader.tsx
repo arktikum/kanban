@@ -1,5 +1,7 @@
 import type { CategoryId, ITaskCategory } from '@arktikum/kanban-core'
+import type { CSSProperties } from 'react'
 
+import { IconButton } from '@arktikum/components-react'
 import { useRef, useState } from 'react'
 
 import styles from './ColumnHeader.module.css'
@@ -39,6 +41,10 @@ export function ColumnHeader({ column, taskCount, onRename, onRemove }: ColumnHe
 
   return (
     <div className={styles.header}>
+      <span
+        className={styles.marker}
+        style={{ '--kanban-column-color': column.color } as CSSProperties}
+      />
       {isEditing ? (
         <input
           className={styles.titleInput}
@@ -62,15 +68,14 @@ export function ColumnHeader({ column, taskCount, onRename, onRemove }: ColumnHe
         </div>
       )}
       {onRemove && (
-        <button
+        <IconButton
           className={styles.removeButton}
-          type="button"
           aria-label={`Remove column ${column.title}`}
           title="Remove column"
           onClick={() => onRemove(column.id)}
         >
           <RemoveIcon />
-        </button>
+        </IconButton>
       )}
     </div>
   )

@@ -40,6 +40,7 @@
   grid-auto-columns: var(--kanban-column-width);
   grid-auto-rows: auto;
   gap: var(--kanban-board-gap);
-  padding: var(--kanban-board-padding);
+  padding: 0 var(--kanban-board-padding) var(--kanban-board-padding);
   overflow: auto;
+  isolation: isolate;
 }

@@ -4,10 +4,10 @@
   --kanban-border: #e4e4e7;
   --kanban-text: #18181b;
   --kanban-text-secondary: #606066;
-  --kanban-column-bg: #f7f7f7;
+  --kanban-column-bg: var(--kanban-bg);
   --kanban-column-drag-over-bg: #f0f0ff;
   --kanban-count-bg: #ececee;
-  --kanban-card-bg: #ffffff;
+  --kanban-card-bg: #f7f7f79e;
   --kanban-card-border: #f4f4f4;
   --kanban-selection-bg: rgba(99, 102, 241, 0.08);
   --kanban-selection-border: #8b5cf6;
