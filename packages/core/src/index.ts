@@ -10,6 +10,9 @@ export { createKanban as default }
 
 export { KanbanController } from './controller/KanbanController.ts'
 
+export { bindHistory, bindToHistory } from './history/index.ts'
+export type { IBoundHistory, IHistory } from './history/index.ts'
+
 export type {
   TaskId,
   TaskType,

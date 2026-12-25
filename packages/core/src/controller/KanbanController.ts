@@ -516,6 +516,10 @@ export class KanbanController {
   }
 
   private generateId(): TaskId {
-    return `task_${++this.idCounter}`
+    let id: TaskId
+    do {
+      id = `task_${++this.idCounter}`
+    } while (this.tasks.has(id))
+    return id
   }
 }

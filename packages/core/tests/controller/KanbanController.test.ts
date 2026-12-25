@@ -209,4 +209,12 @@ describe('KanbanController', () => {
       },
     ])
   })
+
+  test('should not generate an id that is already taken', () => {
+    kanban.addTask({ id: 'task_1', name: 'Task 1' })
+    const task = kanban.addTask({ name: 'Task 2' })
+
+    assert.notEqual(task.id, 'task_1')
+    assert.equal(kanban.taskCount, 2)
+  })
 })

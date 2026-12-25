@@ -11,11 +11,12 @@ import {
   Header,
   Layout,
 } from '@arktikum/components-site'
-import { createKanban } from '@arktikum/kanban-core'
+import { bindHistory, createKanban } from '@arktikum/kanban-core'
 import { Kanban } from '@arktikum/kanban-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { generateMockTasks, MOCK_CATEGORIES, MOCK_TAGS } from './data/mockData.ts'
+import { useHistoryShortcuts } from './hooks/useHistoryShortcuts.ts'
 
 import '@arktikum/components-react/styles.css'
 import '@arktikum/components-site/styles.css'
@@ -29,15 +30,18 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
 
-  const kanban = useMemo(() => {
+  const { kanban, history } = useMemo(() => {
     const kanban = createKanban({ columns: MOCK_CATEGORIES, tags: MOCK_TAGS })
 
     for (const { input, columnId } of generateMockTasks(sampleSize)) {
       kanban.addTask(input, columnId)
     }
 
-    return kanban
+    // Bound after the mock tasks are added, so undo doesn't remove them.
+    return { kanban, history: bindHistory(kanban) }
   }, [sampleSize])
+
+  useHistoryShortcuts(history)
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
@@ -98,6 +102,8 @@ export function App() {
               </Select>
             </FloatingToolbarField>
             <FloatingToolbarDivider />
+            <Button onClick={history.back}>Undo</Button>
+            <Button onClick={history.forward}>Redo</Button>
             <Button onClick={addTask}>Add task</Button>
             <Button onClick={toggleTheme}>{theme === 'light' ? 'Dark' : 'Light'}</Button>
           </FloatingToolbarSection>
