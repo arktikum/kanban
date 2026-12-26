@@ -9,6 +9,11 @@ Ready to use in React, or headless for everything else.
 
 **No third-party dependencies · TypeScript · MIT**
 
+[![@arktikum/kanban-core](https://img.shields.io/npm/v/%40arktikum%2Fkanban-core?style=flat-square&label=%40arktikum%2Fkanban-core&color=6366f1)](https://www.npmjs.com/package/@arktikum/kanban-core)
+[![@arktikum/kanban-react](https://img.shields.io/npm/v/%40arktikum%2Fkanban-react?style=flat-square&label=%40arktikum%2Fkanban-react&color=6366f1)](https://www.npmjs.com/package/@arktikum/kanban-react)
+[![License: MIT](https://img.shields.io/badge/license-MIT-6366f1?style=flat-square)](./LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/arktikum/kanban?style=flat-square&color=6366f1)](https://github.com/arktikum/kanban)
+
 **[Live demo](https://arktikum.github.io/kanban/)** · [Quick start](#quick-start) · [Make it yours](#make-it-yours) · [Report a bug](https://github.com/arktikum/kanban/issues)
 
 <img src="assets/kanban.png" width="100%" alt="Arktikum Kanban board in the dark theme with To Do, In Progress and Done columns">
